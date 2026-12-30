@@ -586,6 +586,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../MYSQL/MySQL_8.4_LTS_Ubuntu_24.04_Install_Backup_Restore/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MySQL 8.4 LTS on Ubuntu 24.04 — Install, Non-Default Datadir, Backup &amp; Restore Tips
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../MYSQL/MySQL_Migration_Runbook/" class="md-nav__link">
         
   
@@ -594,6 +622,34 @@
     
   
     MySQL Migration Runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../MYSQL/mydumper_mysql_client_install_ubuntu/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installing mydumper / myloader and the MySQL client on Ubuntu
   
 
     
@@ -6379,7 +6435,7 @@ psql<span class="w"> </span>-h<span class="w"> </span>dbhost<span class="w"> </s
 </tr>
 <tr>
 <td>Comparison</td>
-<td>=, \&lt;&gt; (or !=), \&lt;, &gt;, \&lt;=, &gt;=, BETWEEN, IN, LIKE, ILIKE, IS NULL</td>
+<td>=, &lt;&gt; (or !=), &lt;, &gt;, &lt;=, &gt;=, BETWEEN, IN, LIKE, ILIKE, IS NULL</td>
 </tr>
 </tbody>
 </table>
@@ -9039,7 +9095,7 @@ psql<span class="w"> </span>-f<span class="w"> </span>/tmp/update_extensions.sql
 <tbody>
 <tr>
 <td>B-tree (default)</td>
-<td>=, \&lt;, &gt;, BETWEEN, ORDER BY, LIKE 'abc%'</td>
+<td>=, &lt;, &gt;, BETWEEN, ORDER BY, LIKE 'abc%'</td>
 </tr>
 <tr>
 <td>Hash</td>
@@ -9457,7 +9513,7 @@ su<span class="w"> </span>-<span class="w"> </span>postgres<span class="w"> </sp
 <span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">pgbench_accounts</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="p">(</span><span class="n">parallel_workers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8</span><span class="p">);</span><span class="w">   </span><span class="c1">-- per-table override</span>
 <span class="k">SHOW</span><span class="w"> </span><span class="n">max_worker_processes</span><span class="p">;</span><span class="w">  </span><span class="k">SHOW</span><span class="w"> </span><span class="n">max_parallel_workers</span><span class="p">;</span><span class="w">      </span><span class="c1">-- the pools workers come from</span>
 </code></pre></div>
-<p>If the pools are exhausted, a query runs with fewer workers than planned (<code>Workers Launched</code> \&lt; <code>Workers Planned</code>). Higher values favour response time of single big queries; lower values favour total throughput. Standbys need max_worker_processes ≥ the primary's.</p>
+<p>If the pools are exhausted, a query runs with fewer workers than planned (<code>Workers Launched</code> &lt; <code>Workers Planned</code>). Higher values favour response time of single big queries; lower values favour total throughput. Standbys need max_worker_processes ≥ the primary's.</p>
 <h3 id="how-a-statement-is-processed">How a statement is processed<a class="headerlink" href="#how-a-statement-is-processed" title="Permanent link">&para;</a></h3>
 <ol>
 <li>
@@ -10868,126 +10924,126 @@ pg_combinebackup<span class="w"> </span>/backup/full<span class="w"> </span>/bac
 <h2 id="learning-path-checklist">Learning path checklist<a class="headerlink" href="#learning-path-checklist" title="Permanent link">&para;</a></h2>
 <p>Tick an item once you can do it on a test server without notes.</p>
 <p><strong>Beginner</strong></p>
-<ul>
-<li>
-<p>[ ] Install PostgreSQL with contrib and connect with psql</p>
+<ul class="task-list">
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Install PostgreSQL with contrib and connect with psql</p>
 </li>
-<li>
-<p>[ ] Create a database, tables with keys and constraints, and load sample data</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Create a database, tables with keys and constraints, and load sample data</p>
 </li>
-<li>
-<p>[ ] Write SELECT with WHERE, JOIN, GROUP BY, HAVING, ORDER BY, LIMIT</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Write SELECT with WHERE, JOIN, GROUP BY, HAVING, ORDER BY, LIMIT</p>
 </li>
-<li>
-<p>[ ] Use transactions (BEGIN, COMMIT, ROLLBACK) and \timing</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Use transactions (BEGIN, COMMIT, ROLLBACK) and \timing</p>
 </li>
 </ul>
 <p><strong>Intermediate</strong></p>
-<ul>
-<li>
-<p>[ ] Explain postmaster, backends, shared buffers, WAL and the background processes</p>
+<ul class="task-list">
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Explain postmaster, backends, shared buffers, WAL and the background processes</p>
 </li>
-<li>
-<p>[ ] Change a parameter with ALTER SYSTEM and know whether it needs reload or restart</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Change a parameter with ALTER SYSTEM and know whether it needs reload or restart</p>
 </li>
-<li>
-<p>[ ] Create roles, grant privileges and write pg_hba.conf rules</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Create roles, grant privileges and write pg_hba.conf rules</p>
 </li>
-<li>
-<p>[ ] Take and restore pg_dump (custom, parallel, one table) and pg_basebackup backups</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Take and restore pg_dump (custom, parallel, one table) and pg_basebackup backups</p>
 </li>
-<li>
-<p>[ ] Set up WAL archiving and do a point-in-time recovery</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Set up WAL archiving and do a point-in-time recovery</p>
 </li>
 </ul>
 <p><strong>Advanced DBA</strong></p>
-<ul>
-<li>
-<p>[ ] Explain MVCC, dead rows, VACUUM vs VACUUM FULL, and XID wraparound</p>
+<ul class="task-list">
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Explain MVCC, dead rows, VACUUM vs VACUUM FULL, and XID wraparound</p>
 </li>
-<li>
-<p>[ ] Build a declaratively partitioned table and drop an old partition</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Build a declaratively partitioned table and drop an old partition</p>
 </li>
-<li>
-<p>[ ] Set up a streaming standby, monitor lag, and promote it</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Set up a streaming standby, monitor lag, and promote it</p>
 </li>
-<li>
-<p>[ ] Set up logical replication for selected tables</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Set up logical replication for selected tables</p>
 </li>
-<li>
-<p>[ ] Run pg_upgrade with --check and --link</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Run pg_upgrade with --check and --link</p>
 </li>
 </ul>
 <p><strong>Performance tuning</strong></p>
-<ul>
-<li>
-<p>[ ] Record a baseline with pg_stat_statements and pgbench</p>
+<ul class="task-list">
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Record a baseline with pg_stat_statements and pgbench</p>
 </li>
-<li>
-<p>[ ] Size shared_buffers, effective_cache_size, work_mem and maintenance_work_mem for a given server</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Size shared_buffers, effective_cache_size, work_mem and maintenance_work_mem for a given server</p>
 </li>
-<li>
-<p>[ ] Tune checkpoints so most are timed; read pg_stat_bgwriter / pg_stat_checkpointer</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Tune checkpoints so most are timed; read pg_stat_bgwriter / pg_stat_checkpointer</p>
 </li>
-<li>
-<p>[ ] Set random_page_cost and effective_io_concurrency for SSD storage</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Set random_page_cost and effective_io_concurrency for SSD storage</p>
 </li>
-<li>
-<p>[ ] Tune autovacuum per table and find what blocks cleanup</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Tune autovacuum per table and find what blocks cleanup</p>
 </li>
-<li>
-<p>[ ] Read EXPLAIN (ANALYZE, BUFFERS) and spot bad row estimates, disk sorts and filter waste</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Read EXPLAIN (ANALYZE, BUFFERS) and spot bad row estimates, disk sorts and filter waste</p>
 </li>
-<li>
-<p>[ ] Choose B-tree, GIN, BRIN, partial, expression and covering indexes; find missing and unused ones</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Choose B-tree, GIN, BRIN, partial, expression and covering indexes; find missing and unused ones</p>
 </li>
-<li>
-<p>[ ] Fix estimates with ANALYZE, SET STATISTICS and CREATE STATISTICS</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Fix estimates with ANALYZE, SET STATISTICS and CREATE STATISTICS</p>
 </li>
-<li>
-<p>[ ] Rewrite slow queries (sargable ranges, NOT EXISTS, keyset pagination, select only needed columns)</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Rewrite slow queries (sargable ranges, NOT EXISTS, keyset pagination, select only needed columns)</p>
 </li>
-<li>
-<p>[ ] Diagnose waits and locks from pg_stat_activity</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Diagnose waits and locks from pg_stat_activity</p>
 </li>
-<li>
-<p>[ ] Configure logging, produce a pgBadger report, and set up PgBouncer</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Configure logging, produce a pgBadger report, and set up PgBouncer</p>
 </li>
 </ul>
 <p><strong>Operations, HA and upgrades</strong></p>
-<ul>
-<li>
-<p>[ ] Run the daily diagnostic queries and explain each result</p>
+<ul class="task-list">
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Run the daily diagnostic queries and explain each result</p>
 </li>
-<li>
-<p>[ ] Restore a single table and a single schema from a custom-format dump; restore a database under a new name</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Restore a single table and a single schema from a custom-format dump; restore a database under a new name</p>
 </li>
-<li>
-<p>[ ] Take full and incremental (v17) backups and combine them; verify with pg_verifybackup</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Take full and incremental (v17) backups and combine them; verify with pg_verifybackup</p>
 </li>
-<li>
-<p>[ ] Recover to a timestamp and to a named restore point</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Recover to a timestamp and to a named restore point</p>
 </li>
-<li>
-<p>[ ] Build a log-shipping standby and a streaming standby with a slot; switch to synchronous mode</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Build a log-shipping standby and a streaming standby with a slot; switch to synchronous mode</p>
 </li>
-<li>
-<p>[ ] Set up repmgr with automatic failover, rejoin the old primary, add a witness, do a switchover</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Set up repmgr with automatic failover, rejoin the old primary, add a witness, do a switchover</p>
 </li>
-<li>
-<p>[ ] Rebuild an old primary with pg_rewind</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Rebuild an old primary with pg_rewind</p>
 </li>
-<li>
-<p>[ ] Configure logical replication with a row filter, fix a conflict with SKIP, and set up bidirectional replication with origin = none</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Configure logical replication with a row filter, fix a conflict with SKIP, and set up bidirectional replication with origin = none</p>
 </li>
-<li>
-<p>[ ] Put PgBouncer in front of an application and compare pgbench results</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Put PgBouncer in front of an application and compare pgbench results</p>
 </li>
-<li>
-<p>[ ] Upgrade a 16 cluster to 17 with pg_upgrade --link, including standbys and extensions, and know the rollback options</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Upgrade a 16 cluster to 17 with pg_upgrade --link, including standbys and extensions, and know the rollback options</p>
 </li>
-<li>
-<p>[ ] Produce a pg_profile report and a pgBadger report for the same day</p>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Produce a pg_profile report and a pgBadger report for the same day</p>
 </li>
 </ul>
 <p>Source material: the course folders under <code>PostgreSQL\Study</code> (DB-1, DB-2, Backup&amp;Restore Fundamental, the HA and Scalability course, PostgreSQL-PT, High_Performance, Beginner sample data). Parameter defaults, view names and paths are for PostgreSQL 17.</p>

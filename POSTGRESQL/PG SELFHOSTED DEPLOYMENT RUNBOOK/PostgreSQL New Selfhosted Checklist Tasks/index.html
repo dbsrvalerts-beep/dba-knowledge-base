@@ -586,6 +586,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../MYSQL/MySQL_8.4_LTS_Ubuntu_24.04_Install_Backup_Restore/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MySQL 8.4 LTS on Ubuntu 24.04 — Install, Non-Default Datadir, Backup &amp; Restore Tips
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../MYSQL/MySQL_Migration_Runbook/" class="md-nav__link">
         
   
@@ -594,6 +622,34 @@
     
   
     MySQL Migration Runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../MYSQL/mydumper_mysql_client_install_ubuntu/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installing mydumper / myloader and the MySQL client on Ubuntu
   
 
     
@@ -2507,10 +2563,10 @@
 <p>Use this checklist every time a new self-hosted PostgreSQL instance is deployed. Replace <code>{server_number}</code>, <code>{host_ip}</code>, and <code>{alias}</code> placeholders with the actual values for the new instance.</p>
 <hr />
 <h2 id="1-grafana-data-sources">1. Grafana Data Sources<a class="headerlink" href="#1-grafana-data-sources" title="Permanent link">&para;</a></h2>
-<ul>
-<li>[ ] Add new <strong>Prometheus</strong> data source</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Add new <strong>Prometheus</strong> data source</li>
 <li>Name: <code>vm-psql-erp-prod-{server_number}</code></li>
-<li>[ ] Add new <strong>PostgreSQL</strong> data source</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Add new <strong>PostgreSQL</strong> data source</li>
 <li>Name: <code>vm-psql-erp-prod-{server_number}-pg</code></li>
 <li>Host URL: <code>{host_ip}</code></li>
 <li>Database: <code>postgres</code></li>
@@ -2520,37 +2576,37 @@
 <h2 id="add-instance-to-dba-pg-selfhosted-dashboard-123n">Add instance to <strong>DBA-PG SELFHOSTED DASHBOARD-1/2/3/...n</strong><a class="headerlink" href="#add-instance-to-dba-pg-selfhosted-dashboard-123n" title="Permanent link">&para;</a></h2>
 <h2 id="add-to-selfhosted-streaming-replication-dashboard-if-replication-is-applicable">Add to <strong>SelfHosted Streaming Replication</strong> dashboard <em>(if replication is applicable)</em><a class="headerlink" href="#add-to-selfhosted-streaming-replication-dashboard-if-replication-is-applicable" title="Permanent link">&para;</a></h2>
 <h2 id="add-to-instances-info-ora-pg-dashboard-panels">Add to <strong>INSTANCES INFO {ORA-PG}</strong> dashboard panels:<a class="headerlink" href="#add-to-instances-info-ora-pg-dashboard-panels" title="Permanent link">&para;</a></h2>
-<ul>
-<li>[ ] Total Live PostgreSQL Databases</li>
-<li>[ ] Live PostgreSQL Databases</li>
-<li>[ ] Live PostgreSQL Databases Names</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Total Live PostgreSQL Databases</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Live PostgreSQL Databases</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Live PostgreSQL Databases Names</li>
 </ul>
 <h2 id="add-to-ginesys-postgresql-dashboard-pggdba-daily-data-record">Add to <strong>GINESYS PostgreSQL Dashboard → PGGDBA DAILY DATA RECORD</strong>:<a class="headerlink" href="#add-to-ginesys-postgresql-dashboard-pggdba-daily-data-record" title="Permanent link">&para;</a></h2>
-<ul>
-<li>[ ] Add data source to PG Logical Slot panel</li>
-<li>[ ] Create new dashboard panel for hourly WAL generation map</li>
-<li>[ ] Add data source to ZZZ and PRODX Databases panel</li>
-<li>[ ] Add new panel for Self-Hosted DB Size insertion</li>
-<li>[ ] Add new panel for Self-Hosted DB Object/Segment insertion</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Add data source to PG Logical Slot panel</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Create new dashboard panel for hourly WAL generation map</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Add data source to ZZZ and PRODX Databases panel</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Add new panel for Self-Hosted DB Size insertion</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Add new panel for Self-Hosted DB Object/Segment insertion</li>
 </ul>
 <h2 id="3-pggdba-toolkit">3. PGGDBA Toolkit<a class="headerlink" href="#3-pggdba-toolkit" title="Permanent link">&para;</a></h2>
-<ul>
-<li>[ ] Add host mapping for the new instance</li>
-<li>[ ] DB Management → Add segment table (same name as hostname column in host mapping)</li>
-<li>[ ] PS Script Generator → generate all scripts including the new host</li>
-<li>[ ] <strong>Note:</strong> for the vacuum_analyze PowerShell script, manually remove the trailing comma after the last host entry in the <code>$instances</code> array, e.g.:</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Add host mapping for the new instance</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> DB Management → Add segment table (same name as hostname column in host mapping)</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> PS Script Generator → generate all scripts including the new host</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Note:</strong> for the vacuum_analyze PowerShell script, manually remove the trailing comma after the last host entry in the <code>$instances</code> array, e.g.:</li>
 </ul>
 <div class="highlight"><pre><span></span><code><span class="nv">$instances</span> <span class="p">=</span> <span class="p">@(</span>
     <span class="p">...</span>
     <span class="p">@{</span> <span class="n">Host</span> <span class="p">=</span> <span class="s1">&#39;{host_ip}&#39;</span><span class="p">;</span> <span class="k">Alias</span> <span class="p">=</span> <span class="s1">&#39;{alias}&#39;</span><span class="p">;</span> <span class="n">User</span> <span class="p">=</span> <span class="s1">&#39;postgres&#39;</span><span class="p">;</span> <span class="n">LogDir</span> <span class="p">=</span> <span class="nv">$logDirN</span><span class="p">;</span> <span class="n">Password</span> <span class="p">=</span> <span class="s1">&#39;postgres&#39;</span> <span class="p">}</span>
 <span class="p">)</span>
 </code></pre></div>
-<ul>
-<li>[ ] <code>ginviewkill</code> PowerShell script generation is <strong>deprecated</strong> — skip (now handled by application team via <code>pg_cron</code>)</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>ginviewkill</code> PowerShell script generation is <strong>deprecated</strong> — skip (now handled by application team via <code>pg_cron</code>)</li>
 </ul>
 <h2 id="4-sql_exporter-prometheus">4. sql_exporter / Prometheus<a class="headerlink" href="#4-sql_exporter-prometheus" title="Permanent link">&para;</a></h2>
-<ul>
-<li>[ ] Add new job in <code>sql_exporter_postgres.yml</code>:
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Add new job in <code>sql_exporter_postgres.yml</code>:
   <div class="highlight"><pre><span></span><code>C:\PGPAAS\UNDER_DEVELOPMENT[DO_NOT_TOUCH]\sql_exporter-0.19.1.windows-amd64\sql_exporter-0.19.1.windows-amd64\config\sql_exporter_postgres.yml
 </code></pre></div>
   <div class="highlight"><pre><span></span><code><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">job_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgres_selfhosted_{server_number}</span>
@@ -2559,40 +2615,40 @@
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">targets</span><span class="p">:</span>
 <span class="w">          </span><span class="l l-Scalar l-Scalar-Plain">SELFHOSTED-{server_number}</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&#39;postgresql://postgres:{password}@{host_ip}:5432/postgres?sslmode=disable&#39;</span>
 </code></pre></div></li>
-<li>[ ] Restart the sql_exporter kit</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Restart the sql_exporter kit</li>
 </ul>
 <h3 id="decommissioning-if-a-client-is-deactivated">Decommissioning (if a client is deactivated)<a class="headerlink" href="#decommissioning-if-a-client-is-deactivated" title="Permanent link">&para;</a></h3>
-<ul>
-<li>[ ] Remove entry from <code>sql_exporter_postgres.yml</code> (or <code>sql_exporter_oracle.yml</code> for Oracle clients)</li>
-<li>[ ] Remove disk monitoring entry from <code>prometheus.yml</code>:
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Remove entry from <code>sql_exporter_postgres.yml</code> (or <code>sql_exporter_oracle.yml</code> for Oracle clients)</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Remove disk monitoring entry from <code>prometheus.yml</code>:
   <div class="highlight"><pre><span></span><code>C:\PGPAAS\UNDER_DEVELOPMENT[DO_NOT_TOUCH]\prometheus-3.12.0.windows-amd64\prometheus-3.12.0.windows-amd64\prometheus.yml
 </code></pre></div></li>
-<li>[ ] Delete the Prometheus data folder after removal (prevents deactivated clients piling up in Grafana instance lists):
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Delete the Prometheus data folder after removal (prevents deactivated clients piling up in Grafana instance lists):
   <div class="highlight"><pre><span></span><code>C:\PGPAAS\UNDER_DEVELOPMENT[DO_NOT_TOUCH]\prometheus-3.12.0.windows-amd64\prometheus-3.12.0.windows-amd64\data
 </code></pre></div></li>
 </ul>
 <h2 id="5-pg-heartbeat">5. PG Heartbeat<a class="headerlink" href="#5-pg-heartbeat" title="Permanent link">&para;</a></h2>
-<ul>
-<li>[ ] Add new instance to PG Heartbeat config</li>
-<li>[ ] Restart the heartbeat task from Task Scheduler</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Add new instance to PG Heartbeat config</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Restart the heartbeat task from Task Scheduler</li>
 </ul>
 <h2 id="6-pg-inactive-slot-monitoring">6. PG Inactive Slot Monitoring<a class="headerlink" href="#6-pg-inactive-slot-monitoring" title="Permanent link">&para;</a></h2>
-<ul>
-<li>[ ] Add new instance to PG Inactive Slot monitoring (Physical/Logical replication)</li>
-<li>[ ] Restart the PG Inactive Slot task from Task Scheduler</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Add new instance to PG Inactive Slot monitoring (Physical/Logical replication)</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Restart the PG Inactive Slot task from Task Scheduler</li>
 </ul>
 <h2 id="7-pg-tracker">7. PG Tracker<a class="headerlink" href="#7-pg-tracker" title="Permanent link">&para;</a></h2>
-<ul>
-<li>[ ] Add new instance to <code>hosts.json</code> for PGTRACKER</li>
-<li>[ ] Restart the PGTRACKER task from Task Scheduler</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Add new instance to <code>hosts.json</code> for PGTRACKER</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Restart the PGTRACKER task from Task Scheduler</li>
 </ul>
 <h2 id="8-grafana-alert-rules">8. Grafana Alert Rules<a class="headerlink" href="#8-grafana-alert-rules" title="Permanent link">&para;</a></h2>
-<ul>
-<li>[ ] <strong>Self-Hosted Alerts → Self-Hosted CPU Alerts</strong> — add CPU busy alert</li>
-<li>[ ] <strong>Self-Hosted Alerts → Self-Hosted Disk Alerts</strong> — add disk usage alert</li>
-<li>[ ] <strong>Self-Hosted Alerts → Self-Hosted MEMORY Alerts</strong> — add memory usage alert</li>
-<li>[ ] <strong>Self-Hosted Alerts → Self-Hosted Transaction Log Alerts</strong> — add alert</li>
-<li>[ ] <strong>Self-Hosted Alerts → Self-Hosted Replication Lag Alerts</strong> — add alert <em>(if replication is applicable)</em></li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Self-Hosted Alerts → Self-Hosted CPU Alerts</strong> — add CPU busy alert</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Self-Hosted Alerts → Self-Hosted Disk Alerts</strong> — add disk usage alert</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Self-Hosted Alerts → Self-Hosted MEMORY Alerts</strong> — add memory usage alert</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Self-Hosted Alerts → Self-Hosted Transaction Log Alerts</strong> — add alert</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Self-Hosted Alerts → Self-Hosted Replication Lag Alerts</strong> — add alert <em>(if replication is applicable)</em></li>
 </ul>
 <hr />
 <p><em>Last updated: manual — sync with PGGDBA/monitoring stack changes as they occur.</em></p>

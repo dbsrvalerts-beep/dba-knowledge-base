@@ -1,0 +1,4973 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Central repository for Oracle/PostgreSQL DBA documentation">
+      
+      
+      
+      
+        <link rel="prev" href="../../LINUX/timezone_change_guide/">
+      
+      
+        <link rel="next" href="../MySQL_Migration_Runbook/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>MySQL 8.4 LTS on Ubuntu 24.04 — Install, Non-Default Datadir, Backup & Restore Tips - DBA Knowledge Base</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#mysql-84-lts-on-ubuntu-2404-install-non-default-datadir-backup-restore-tips" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="DBA Knowledge Base" class="md-header__button md-logo" aria-label="DBA Knowledge Base" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DBA Knowledge Base
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              MySQL 8.4 LTS on Ubuntu 24.04 — Install, Non-Default Datadir, Backup &amp; Restore Tips
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="DBA Knowledge Base" class="md-nav__button md-logo" aria-label="DBA Knowledge Base" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    DBA Knowledge Base
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DBA Knowledge Base
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DEPARTMENT
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    DEPARTMENT
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DEPARTMENT/Cloud%20Database%20Objective/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloud Database Objective
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DEPARTMENT/Oracle%20Database%20Solutions%20and%20Service%28Standard%20Version%29/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Oracle Database Solutions and Service(Standard Version)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LINUX
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    LINUX
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../LINUX/LINUX%20BASICS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LINUX BASICS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../LINUX/LINUX%20FIREWALL%20PERMISSIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linux Firewall Permissions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../LINUX/LINUX%20PERMISSIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LINUX PERMISSIONS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../LINUX/LVM%20PARTITION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LVM Partition Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../LINUX/timezone_change_guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Azure Linux VM Timezone Configuration Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MYSQL
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    MYSQL
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MySQL 8.4 LTS on Ubuntu 24.04 — Install, Non-Default Datadir, Backup &amp; Restore Tips
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MySQL 8.4 LTS on Ubuntu 24.04 — Install, Non-Default Datadir, Backup &amp; Restore Tips
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#contents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contents
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scope-and-result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope and result
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-mysql-84-lts-repository" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. MySQL 8.4 LTS repository
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-install-mysql-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Install MySQL Server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-relocate-the-data-directory-to-u01" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Relocate the data directory to /u01
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Configuration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Configuration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#in-etcmysql-there-are-multiple-filesto-know-which-file-is-which" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        In /etc/mysql there are multiple files;To know Which file is which
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#verify-before-starting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify before starting
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#drop-in-alternative" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Drop-in alternative
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-apparmor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. AppArmor
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. AppArmor">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fix-one-alias-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fix — one alias line
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#if-it-still-fails" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If it still fails
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-log-rotation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Log rotation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-start-verify-reboot-test" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Start, verify, reboot test
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9. Start, verify, reboot test">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#reboot-test" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reboot test
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cleanup
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#if-startup-fails" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If startup fails
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-network-access-and-firewall" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Network access and firewall
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10. Network access and firewall">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ufw" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ufw
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#azure-nsg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Azure NSG
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#remote-root" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Remote root
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#diagnosing-a-failed-remote-connection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diagnosing a failed remote connection
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-database-users-and-grants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Database, users and grants
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="11. Database, users and grants">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#application-user" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Application user
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-each-privilege-covers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What each privilege covers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#admin-account-for-the-restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Admin account for the restore
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#role-based-alternative" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Role-based alternative
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#flush-privileges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FLUSH PRIVILEGES
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verification
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#credential-handling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Credential handling
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-backup-with-mydumper" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. Backup with mydumper
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12. Backup with mydumper">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#chunking-decides-restore-parallelism" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chunking decides restore parallelism
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#recommended-dump-command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recommended dump command
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13-restore-with-myloader" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. Restore with myloader
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="13. Restore with myloader">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#key-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Key options
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#privileges-a-restore-actually-needs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Privileges a restore actually needs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#target-side-settings-for-the-load-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Target-side settings for the load window
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reading-the-log" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading the log
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#do-not-run-row-counts-while-the-restore-is-in-flight" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Do not run row counts while the restore is in flight
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14-keeping-long-jobs-alive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14. Keeping long jobs alive
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="14. Keeping long jobs alive">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-right-way-start-detached" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The right way — start detached
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rescue-a-job-already-running-in-the-foreground" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rescue — a job already running in the foreground
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#diagnosing-which-window-holds-the-job" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diagnosing which window holds the job
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#moving-a-running-job-into-tmux" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Moving a running job into tmux
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#client-side-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Client-side settings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15-verification-queries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15. Verification queries
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15. Verification queries">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#schema-sizes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Schema sizes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#per-table-sizes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Per-table sizes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#table-index-and-object-counts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Table, index and object counts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#exact-row-counts-for-every-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exact row counts for every table
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#source-vs-target-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Source vs target comparison
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#16-gotchas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        16. Gotchas
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="16. Gotchas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mysql-workbench-does-not-work-with-84" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MySQL Workbench does not work with 8.4
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#information_schema-statistics-are-cached" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        information_schema statistics are cached
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#order-by-column-name-silently-does-nothing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ORDER BY 'column name' silently does nothing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-mysql-system-account" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The mysql system account
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ownership-split" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ownership split
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mysql_secure_installation-is-largely-redundant-on-84" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mysql_secure_installation is largely redundant on 8.4
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#17-outstanding-items" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17. Outstanding items
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../MySQL_Migration_Runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MySQL Migration Runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mydumper_mysql_client_install_ubuntu/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installing mydumper / myloader and the MySQL client on Ubuntu
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ORACLE
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ORACLE
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_1" id="__nav_5_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DBA QUERIES GUIDE
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    DBA QUERIES GUIDE
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ORACLE/DBA%20QUERIES%20GUIDE/ORACLE%20QUERIES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Oracle DBA Query Reference Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GOLDENGATE
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    GOLDENGATE
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ORACLE/GOLDENGATE/GoldenGate%E2%86%92HEARTBEAT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GoldenGate -&gt; HEARTBEAT Monitoring
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    KNOWN ISSUES
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    KNOWN ISSUES
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ORACLE/KNOWN%20ISSUES/Cleaning%20ORACLE%20SYSAUX%20tablespace%20usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cleaning ORACLE SYSAUX Tablespace Usage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ORACLE/KNOWN%20ISSUES/Oracle%20Database%20Incarnation%20%28ORA-19909%29/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Oracle Database Incarnation (ORA-19909)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ORACLE/KNOWN%20ISSUES/Oracle%20Database%20Lost%20Write%20Recovery%20%28ORA-00742%2CORA-00312%29/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Oracle Database Lost Write Recovery (ORA-00742,ORA-00312)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ORACLE/KNOWN%20ISSUES/Oracle%20Database%20Open%20Issue%28Ora-10873%29/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Oracle Database Open Issue (ORA-10873)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ORACLE/KNOWN%20ISSUES/Oracle%20Datafile%20Corruption%20Issue%20%28ORA-00600%29/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Oracle Datafile Corruption Issue (ORA-00600)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ORACLE/KNOWN%20ISSUES/Oracle%20Datapump%20Slowness%28Scenario%201%29/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Oracle Datapump Slowness(Scenario 1)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ORACLE/KNOWN%20ISSUES/Oracle%20Datapump%20Slowness%28Scenario%202%29/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Oracle Datapump Slowness (Scenario 2)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ORACLE/KNOWN%20ISSUES/Oracle%20Moving%20Datafiles%20To%20Another%20Location/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Oracle Moving Datafiles To Another Location
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ORACLE/KNOWN%20ISSUES/Oracle%20Ora-01012%20Not%20Logged%20On%20Error/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Oracle Ora-01012: Not Logged On Error
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_4" id="__nav_5_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LOG MINER
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    LOG MINER
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ORACLE/LOG%20MINER/Oracle%20LogMiner%20%E2%80%93%20Archive%20Mining%20Runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Oracle LogMiner – 12c
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_5" id="__nav_5_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ORACLE CLOUD
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ORACLE CLOUD
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ORACLE/ORACLE%20CLOUD/Cloud%20Database%20Management%20Tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Cloud Database Management Tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    POSTGRESQL
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    POSTGRESQL
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_1" id="__nav_6_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DBA GUIDEBOOK
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    DBA GUIDEBOOK
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../POSTGRESQL/DBA%20GUIDEBOOK/PERFORMACE%20TUNING%20GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance Tuning Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../POSTGRESQL/DBA%20GUIDEBOOK/POSTGRESQL%2014%20DBA%20GUIDEBOOK/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PostgreSQL 14 DBA Guidebook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../POSTGRESQL/DBA%20GUIDEBOOK/POSTGRESQL%20QUERIES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    POSTGRESQL DBA QUERY GUIDE
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../POSTGRESQL/DBA%20GUIDEBOOK/PostgreSQL_17_DBA_Guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PostgreSQL_17_DBA_Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../POSTGRESQL/DBA%20GUIDEBOOK/PostgreSQL_Beginner_to_Advanced_PG17/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PostgreSQL: Beginner to Advanced
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../POSTGRESQL/DBA%20GUIDEBOOK/PostgreSQL_WAL_Full_Emergency_Runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PostgreSQL Emergency Runbook: Resolving pg_wal Disk Space Exhaustion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PG AUTOTUNE
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    PG AUTOTUNE
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../POSTGRESQL/PG%20AUTOTUNE/PostgreSQL_AutoTune_Azure_VM_Scale_Implementation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PostgreSQL AutoTune: Azure VM Scale Implementation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_3" id="__nav_6_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PG EXTENSION BUILDER
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    PG EXTENSION BUILDER
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../POSTGRESQL/PG%20EXTENSION%20BUILDER/RHEL8_PG16_Extension_Compile_Guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PostgreSQL 16 Extension Compile Guide for RHEL 8
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../POSTGRESQL/PG%20EXTENSION%20BUILDER/RHEL8_PG17_Extension_Compile_Guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PostgreSQL 17 Extension Compile Guide for RHEL 8
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_4" id="__nav_6_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PG LOAD ANALYSIS SETUP
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    PG LOAD ANALYSIS SETUP
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../POSTGRESQL/PG%20LOAD%20ANALYSIS%20SETUP/PG%20LOAD%20ANALYSIS%20SETUP%20%5BPaaS%5D/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PG LOAD ANALYSIS SETUP [PaaS]
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../POSTGRESQL/PG%20LOAD%20ANALYSIS%20SETUP/PG%20LOAD%20ANALYSIS%20SETUP%20%5BSH%5D/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PG LOAD ANALYSIS SETUP [SH]
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_5" id="__nav_6_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PG SELFHOSTED DEPLOYMENT RUNBOOK
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    PG SELFHOSTED DEPLOYMENT RUNBOOK
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../POSTGRESQL/PG%20SELFHOSTED%20DEPLOYMENT%20RUNBOOK/PostgreSQL%20New%20Selfhosted%20Checklist%20Tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    New Self-Hosted PostgreSQL Instance — Onboarding Checklist
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../POSTGRESQL/PG%20SELFHOSTED%20DEPLOYMENT%20RUNBOOK/PostgreSQL%20Selfhosted%20Management%20Runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PostgreSQL Selfhosted Deployment Management Runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../POSTGRESQL/PG%20SELFHOSTED%20DEPLOYMENT%20RUNBOOK/PostgreSQL%20Selfhosted%20Technical%20Deployment%20Runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PostgreSQL Selfhosted Technical Deployment Runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_6" id="__nav_6_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PGGDBA
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    PGGDBA
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../POSTGRESQL/PGGDBA/PGGDBA%20MONTHLY%20QUERIES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PGGDBA MONTHLY QUERIES
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#contents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contents
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scope-and-result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope and result
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-mysql-84-lts-repository" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. MySQL 8.4 LTS repository
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-install-mysql-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Install MySQL Server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-relocate-the-data-directory-to-u01" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Relocate the data directory to /u01
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Configuration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Configuration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#in-etcmysql-there-are-multiple-filesto-know-which-file-is-which" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        In /etc/mysql there are multiple files;To know Which file is which
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#verify-before-starting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify before starting
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#drop-in-alternative" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Drop-in alternative
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-apparmor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. AppArmor
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. AppArmor">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fix-one-alias-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fix — one alias line
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#if-it-still-fails" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If it still fails
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-log-rotation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Log rotation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-start-verify-reboot-test" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Start, verify, reboot test
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9. Start, verify, reboot test">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#reboot-test" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reboot test
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cleanup
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#if-startup-fails" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If startup fails
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-network-access-and-firewall" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Network access and firewall
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10. Network access and firewall">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ufw" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ufw
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#azure-nsg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Azure NSG
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#remote-root" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Remote root
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#diagnosing-a-failed-remote-connection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diagnosing a failed remote connection
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-database-users-and-grants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Database, users and grants
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="11. Database, users and grants">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#application-user" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Application user
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-each-privilege-covers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What each privilege covers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#admin-account-for-the-restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Admin account for the restore
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#role-based-alternative" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Role-based alternative
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#flush-privileges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FLUSH PRIVILEGES
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verification
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#credential-handling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Credential handling
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-backup-with-mydumper" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. Backup with mydumper
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12. Backup with mydumper">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#chunking-decides-restore-parallelism" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chunking decides restore parallelism
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#recommended-dump-command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recommended dump command
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13-restore-with-myloader" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. Restore with myloader
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="13. Restore with myloader">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#key-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Key options
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#privileges-a-restore-actually-needs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Privileges a restore actually needs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#target-side-settings-for-the-load-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Target-side settings for the load window
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reading-the-log" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading the log
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#do-not-run-row-counts-while-the-restore-is-in-flight" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Do not run row counts while the restore is in flight
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14-keeping-long-jobs-alive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14. Keeping long jobs alive
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="14. Keeping long jobs alive">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-right-way-start-detached" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The right way — start detached
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rescue-a-job-already-running-in-the-foreground" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rescue — a job already running in the foreground
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#diagnosing-which-window-holds-the-job" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diagnosing which window holds the job
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#moving-a-running-job-into-tmux" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Moving a running job into tmux
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#client-side-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Client-side settings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15-verification-queries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15. Verification queries
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15. Verification queries">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#schema-sizes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Schema sizes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#per-table-sizes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Per-table sizes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#table-index-and-object-counts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Table, index and object counts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#exact-row-counts-for-every-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exact row counts for every table
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#source-vs-target-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Source vs target comparison
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#16-gotchas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        16. Gotchas
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="16. Gotchas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mysql-workbench-does-not-work-with-84" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MySQL Workbench does not work with 8.4
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#information_schema-statistics-are-cached" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        information_schema statistics are cached
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#order-by-column-name-silently-does-nothing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ORDER BY 'column name' silently does nothing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-mysql-system-account" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The mysql system account
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ownership-split" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ownership split
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mysql_secure_installation-is-largely-redundant-on-84" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mysql_secure_installation is largely redundant on 8.4
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#17-outstanding-items" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17. Outstanding items
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="mysql-84-lts-on-ubuntu-2404-install-non-default-datadir-backup-restore-tips">MySQL 8.4 LTS on Ubuntu 24.04 — Install, Non-Default Datadir, Backup &amp; Restore Tips<a class="headerlink" href="#mysql-84-lts-on-ubuntu-2404-install-non-default-datadir-backup-restore-tips" title="Permanent link">&para;</a></h1>
+<p>Dec 7, 2026 · @mighty master of 7 galaxies</p>
+<h2 id="contents">Contents<a class="headerlink" href="#contents" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="#scope-and-result">Scope and result</a></li>
+<li><a href="#1-mysql-84-lts-repository">1. MySQL 8.4 LTS repository</a></li>
+<li><a href="#2-install-mysql-server">2. Install MySQL Server</a></li>
+<li><a href="#5-relocate-the-data-directory-to-u01">5. Relocate the data directory to /u01</a></li>
+<li><a href="#6-configuration">6. Configuration</a><ul>
+<li><a href="#in-etcmysql-there-are-multiple-filesto-know-which-file-is-which">In /etc/mysql there are multiple files;To know Which file is which</a></li>
+<li><a href="#verify-before-starting">Verify before starting</a></li>
+<li><a href="#drop-in-alternative">Drop-in alternative</a></li>
+</ul>
+</li>
+<li><a href="#7-apparmor">7. AppArmor</a><ul>
+<li><a href="#fix-one-alias-line">Fix — one alias line</a></li>
+<li><a href="#if-it-still-fails">If it still fails</a></li>
+</ul>
+</li>
+<li><a href="#8-log-rotation">8. Log rotation</a></li>
+<li><a href="#9-start-verify-reboot-test">9. Start, verify, reboot test</a><ul>
+<li><a href="#reboot-test">Reboot test</a></li>
+<li><a href="#cleanup">Cleanup</a></li>
+<li><a href="#if-startup-fails">If startup fails</a></li>
+</ul>
+</li>
+<li><a href="#10-network-access-and-firewall">10. Network access and firewall</a><ul>
+<li><a href="#ufw">ufw</a></li>
+<li><a href="#azure-nsg">Azure NSG</a></li>
+<li><a href="#remote-root">Remote root</a></li>
+<li><a href="#diagnosing-a-failed-remote-connection">Diagnosing a failed remote connection</a></li>
+</ul>
+</li>
+<li><a href="#11-database-users-and-grants">11. Database, users and grants</a><ul>
+<li><a href="#application-user">Application user</a></li>
+<li><a href="#what-each-privilege-covers">What each privilege covers</a></li>
+<li><a href="#admin-account-for-the-restore">Admin account for the restore</a></li>
+<li><a href="#role-based-alternative">Role-based alternative</a></li>
+<li><a href="#flush-privileges"><code>FLUSH PRIVILEGES</code></a></li>
+<li><a href="#verification">Verification</a></li>
+<li><a href="#credential-handling">Credential handling</a></li>
+</ul>
+</li>
+<li><a href="#12-backup-with-mydumper">12. Backup with mydumper</a><ul>
+<li><a href="#chunking-decides-restore-parallelism">Chunking decides restore parallelism</a></li>
+<li><a href="#recommended-dump-command">Recommended dump command</a></li>
+</ul>
+</li>
+<li><a href="#13-restore-with-myloader">13. Restore with myloader</a><ul>
+<li><a href="#key-options">Key options</a></li>
+<li><a href="#privileges-a-restore-actually-needs">Privileges a restore actually needs</a></li>
+<li><a href="#target-side-settings-for-the-load-window">Target-side settings for the load window</a></li>
+<li><a href="#reading-the-log">Reading the log</a></li>
+<li><a href="#do-not-run-row-counts-while-the-restore-is-in-flight">Do not run row counts while the restore is in flight</a></li>
+</ul>
+</li>
+<li><a href="#14-keeping-long-jobs-alive">14. Keeping long jobs alive</a><ul>
+<li><a href="#the-right-way-start-detached">The right way — start detached</a></li>
+<li><a href="#rescue-a-job-already-running-in-the-foreground">Rescue — a job already running in the foreground</a></li>
+<li><a href="#diagnosing-which-window-holds-the-job">Diagnosing which window holds the job</a></li>
+<li><a href="#moving-a-running-job-into-tmux">Moving a running job into tmux</a></li>
+<li><a href="#client-side-settings">Client-side settings</a></li>
+</ul>
+</li>
+<li><a href="#15-verification-queries">15. Verification queries</a><ul>
+<li><a href="#schema-sizes">Schema sizes</a></li>
+<li><a href="#per-table-sizes">Per-table sizes</a></li>
+<li><a href="#table-index-and-object-counts">Table, index and object counts</a></li>
+<li><a href="#exact-row-counts-for-every-table">Exact row counts for every table</a></li>
+<li><a href="#source-vs-target-comparison">Source vs target comparison</a></li>
+</ul>
+</li>
+<li><a href="#16-gotchas">16. Gotchas</a><ul>
+<li><a href="#mysql-workbench-does-not-work-with-84">MySQL Workbench does not work with 8.4</a></li>
+<li><a href="#information_schema-statistics-are-cached"><code>information_schema</code> statistics are cached</a></li>
+<li><a href="#order-by-column-name-silently-does-nothing"><code>ORDER BY 'column name'</code> silently does nothing</a></li>
+<li><a href="#the-mysql-system-account">The <code>mysql</code> system account</a></li>
+<li><a href="#ownership-split">Ownership split</a></li>
+<li><a href="#mysql_secure_installation-is-largely-redundant-on-84"><code>mysql_secure_installation</code> is largely redundant on 8.4</a></li>
+</ul>
+</li>
+<li><a href="#17-outstanding-items">17. Outstanding items</a></li>
+</ul>
+<hr />
+<h2 id="scope-and-result">Scope and result<a class="headerlink" href="#scope-and-result" title="Permanent link">&para;</a></h2>
+<p>MySQL 8.4.13 LTS runs on <code>selfhosted VM</code> with its data directory on a dedicated LVM volume at <code>/u01/mysql/data</code>, not the packaged default. The build survives reboot, AppArmor stays in enforce mode</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value [Example]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Host</td>
+<td><code>vm-bt-mysql-stage-01</code> (Azure VM, private IP <code>172.22.24.7</code>)</td>
+</tr>
+<tr>
+<td>OS</td>
+<td>Ubuntu 24.04.5 LTS (Noble Numbat), kernel 7.0.0-1020-azure</td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td>8.4.13 Community Server, from Oracle's APT repository</td>
+</tr>
+<tr>
+<td>Data directory</td>
+<td><code>/u01/mysql/data</code></td>
+</tr>
+<tr>
+<td>RAM / CPU</td>
+<td>8 GB / 2 Cores</td>
+</tr>
+</tbody>
+</table>
+<p>The runbook covers storage provisioning, repository setup, installation, datadir relocation, AppArmor, log rotation, network access, user and grant creation, the mydumper backup, the myloader restore tips, and how to keep a long job alive when idle timeout hits. Every command below was run on this host in this order.</p>
+<h2 id="1-mysql-84-lts-repository">1. MySQL 8.4 LTS repository<a class="headerlink" href="#1-mysql-84-lts-repository" title="Permanent link">&para;</a></h2>
+<p>Ubuntu 24.04 ships MySQL 8.0 in its own repositories, so 8.4 LTS requires Oracle's APT repository.</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>apt<span class="w"> </span>update<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>apt<span class="w"> </span>upgrade<span class="w"> </span>-y
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>wget<span class="w"> </span>gnupg<span class="w"> </span>lsb-release
+
+<span class="nb">cd</span><span class="w"> </span>/tmp
+wget<span class="w"> </span>https://dev.mysql.com/get/mysql-apt-config_0.8.40-1_all.deb
+md5sum<span class="w"> </span>mysql-apt-config_0.8.40-1_all.deb
+
+<span class="c1"># expect: 981ff0a16aab27a0cd97f4c4ee49e9fd</span>
+</code></pre></div>
+<p>Preseed the series selection so no interactive dialog appears, then install the config package:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;mysql-apt-config mysql-apt-config/select-server select mysql-8.4-lts&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>debconf-set-selections
+sudo<span class="w"> </span><span class="nv">DEBIAN_FRONTEND</span><span class="o">=</span>noninteractive<span class="w"> </span>dpkg<span class="w"> </span>-i<span class="w"> </span>mysql-apt-config_0.8.40-1_all.deb
+sudo<span class="w"> </span>apt<span class="w"> </span>update
+</code></pre></div>
+<p>What each piece does:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>debconf-set-selections</code></td>
+<td>Writes the answer to <code>mysql-apt-config/select-server</code> into debconf before install, so the ncurses menu is skipped. Fields are package, question, type, value.</td>
+</tr>
+<tr>
+<td><code>DEBIAN_FRONTEND=noninteractive</code></td>
+<td>Tells debconf never to prompt; uses preseeded or default answers.</td>
+</tr>
+<tr>
+<td><code>dpkg -i</code></td>
+<td>Installs the local <code>.deb</code>. This package installs <strong>no</strong> MySQL — its <code>postinst</code> writes <code>/etc/apt/sources.list.d/mysql.list</code> and the signing key.</td>
+</tr>
+<tr>
+<td><code>apt update</code></td>
+<td>Refreshes indexes so APT learns about the 8.4 packages.</td>
+</tr>
+</tbody>
+</table>
+<p>Gate the install on this check:</p>
+<div class="highlight"><pre><span></span><code>apt-cache<span class="w"> </span>policy<span class="w"> </span>mysql-server
+</code></pre></div>
+<p><code>Candidate:</code> must read <code>8.4.13.1-1ubuntu24.04</code> from <code>repo.mysql.com</code>. If it reads <code>8.0.x</code> from <code>noble/main</code>, the series selection did not take — fix with <code>sudo dpkg-reconfigure mysql-apt-config</code> before going further.</p>
+<h2 id="2-install-mysql-server">2. Install MySQL Server<a class="headerlink" href="#2-install-mysql-server" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>mysql-server
+</code></pre></div>
+<p>This pulls <code>mysql-community-server</code>, <code>mysql-community-client</code>, <code>mysql-common</code> and the mecab full-text packages — about 45 MB of archives, 293 MB installed.</p>
+<p>Two prompts appear:</p>
+<ol>
+<li>
+<p><strong>Root password</strong> — set the <code>root@localhost</code> password.</p>
+</li>
+<li>
+<p><strong>Authentication plugin</strong> — choose <strong>Use Strong Password Encryption</strong> (<code>caching_sha2_password</code>), the 8.4 default. Pick the legacy option only if old connectors cannot do SHA-2.</p>
+</li>
+</ol>
+<p>Verify the server came up on packaged defaults before changing anything:</p>
+<div class="highlight"><pre><span></span><code>systemctl<span class="w"> </span>status<span class="w"> </span>mysql<span class="w"> </span>--no-pager
+
+mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">&quot;SELECT @@version, @@datadir;&quot;</span>
+</code></pre></div>
+<p>Expected at this stage:</p>
+<div class="highlight"><pre><span></span><code>+-----------+-----------------+
+| @@version | @@datadir       |
++-----------+-----------------+
+| 8.4.13    | /var/lib/mysql/ |
++-----------+-----------------+
+</code></pre></div>
+<p>The service is enabled on boot automatically — the package creates the symlink into <code>multi-user.target.wants</code>.</p>
+<h2 id="5-relocate-the-data-directory-to-u01">5. Relocate the data directory to /u01<a class="headerlink" href="#5-relocate-the-data-directory-to-u01" title="Permanent link">&para;</a></h2>
+<p>The Debian packaging initialises the datadir during the install, so there is no clean way to install directly into a non-default path. Install normally, then move before the instance holds real data.</p>
+<p>Stop the server first — copying InnoDB files from a running instance produces a torn, unrecoverable datadir.</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>systemctl<span class="w"> </span>stop<span class="w"> </span>mysql
+systemctl<span class="w"> </span>is-active<span class="w"> </span>mysql<span class="w">        </span><span class="c1"># must print: inactive</span>
+</code></pre></div>
+<p>Copy: Ownership and mode — MySQL refuses to start if the datadir is group- or world-writable:</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/u01/mysql/data
+sudo<span class="w"> </span>chown<span class="w"> </span>-R<span class="w"> </span>mysql:mysql<span class="w"> </span>/u01/mysql
+sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">750</span><span class="w"> </span>/u01/mysql/data
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>rsync<span class="w"> </span>-aAXH<span class="w"> </span>--info<span class="o">=</span>progress2<span class="w"> </span>/var/lib/mysql/<span class="w"> </span>/u01/mysql/data/
+</code></pre></div>
+<ul>
+<li>
+<p><code>-a</code> archive: recursive, preserves ownership, permissions, timestamps, symlinks</p>
+</li>
+<li>
+<p><code>-A</code> ACLs, <code>-X</code> extended attributes, <code>-H</code> hard links</p>
+</li>
+</ul>
+<p>Verify before discarding the original:</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>du<span class="w"> </span>-sb<span class="w"> </span>/var/lib/mysql<span class="w"> </span>/u01/mysql/data<span class="w">    </span><span class="c1"># byte counts must match</span>
+sudo<span class="w"> </span>diff<span class="w"> </span>-rq<span class="w"> </span>/var/lib/mysql<span class="w"> </span>/u01/mysql/data<span class="w">  </span><span class="c1"># must print nothing</span>
+sudo<span class="w"> </span>ls<span class="w"> </span>-la<span class="w"> </span>/u01/mysql/data<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
+</code></pre></div>
+<p>Rename the original rather than deleting it:</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>mv<span class="w"> </span>/var/lib/mysql<span class="w"> </span>/var/lib/mysql_org
+</code></pre></div>
+<p><strong>Keep the datadir one level down.</strong> MySQL treats every subdirectory inside the datadir as a schema, so <code>datadir = /u01/mysql</code> with sibling <code>log/</code>, <code>tmp/</code> or <code>binlog/</code> directories would make them appear as databases. <code>/u01/mysql/data</code> leaves <code>/u01/mysql</code> free for siblings.</p>
+<p><strong><code>Note: auto.cnf [in mysql data folder]</code> carries this server's <code>server_uuid</code>.</strong> <code>rsync</code> moves it across, which is correct here — but if this VM is ever cloned to build a replica, delete <code>auto.cnf</code> on the clone before first start, or both servers claim the same UUID and replication refuses to connect.</p>
+<p>Left at packaged defaults on this host: <code>/var/lib/mysql-files</code> (<code>secure_file_priv</code>) and <code>/var/lib/mysql-keyring</code>. Those directories must stay in place.</p>
+<p><strong>MySQL Directory Structure &amp; File Reference on Ubuntu</strong></p>
+<p><em>Complete Filesystem Hierarchy, Binaries, Security Sandboxes, Configuration &amp; Data Internals (MySQL 8.x)</em></p>
+<p>Standard Ubuntu APT installations follow the Linux Filesystem Hierarchy Standard (FHS), separating executables, configuration files, runtime sockets, logs, security sandboxes, and database storage across distinct directories. This reference document maps every MySQL directory and key file on Ubuntu.</p>
+<p><strong>1. System-Wide Directory Structure</strong></p>
+<hr />
+<table>
+<thead>
+<tr>
+<th><strong>Directory / Path</strong></th>
+<th><strong>Role</strong></th>
+<th><strong>Usage &amp; Key Contents</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>/usr/sbin/</strong></td>
+<td><strong>Server Daemon</strong></td>
+<td>Contains mysqld, the core background database engine executable.</td>
+</tr>
+<tr>
+<td><strong>/usr/bin/</strong></td>
+<td><strong>Client &amp; CLI Utilities</strong></td>
+<td>Contains user-facing tools: mysql, mysqldump, mysqladmin, mysqlcheck, mysqlimport, mysqlshow, mysqlslap, and mysql_config_editor.</td>
+</tr>
+<tr>
+<td><strong>/etc/mysql/</strong></td>
+<td><strong>Configuration Files</strong></td>
+<td>Modular configuration hierarchy controlling server engine settings, client defaults, and backup parameters.</td>
+</tr>
+<tr>
+<td><strong>/var/lib/mysql/</strong></td>
+<td><strong>Data Directory (datadir)</strong></td>
+<td>Primary storage for all databases, InnoDB tablespaces, data dictionary, binary logs, and SSL/RSA keys.</td>
+</tr>
+<tr>
+<td><strong>/var/lib/mysql-files/</strong></td>
+<td><strong>Import/Export Sandbox</strong></td>
+<td>Restricted staging area enforced by secure_file_priv for LOAD DATA INFILE and SELECT ... INTO OUTFILE queries.</td>
+</tr>
+<tr>
+<td><strong>/var/lib/mysql-keyring/</strong></td>
+<td><strong>Encryption Key Vault</strong></td>
+<td>Isolated directory for storing master encryption keys when Data-at-Rest (Transparent Data) Encryption is enabled.</td>
+</tr>
+<tr>
+<td><strong>/var/log/mysql/</strong></td>
+<td><strong>Log Files</strong></td>
+<td>Stores error.log (startup, shutdown, and crash diagnostics), plus slow query and general query logs when enabled.</td>
+</tr>
+<tr>
+<td><strong>/var/run/mysqld/</strong></td>
+<td><strong>Runtime Files (Temporary)</strong></td>
+<td>Created dynamically while the service runs; contains mysqld.sock (local Unix socket) and mysqld.pid (process ID).</td>
+</tr>
+<tr>
+<td><strong>/usr/lib/mysql/plugin/</strong></td>
+<td><strong>Plugins &amp; Components</strong></td>
+<td>Shared object (.so) libraries for authentication plugins, audit logs, keyring components, and group replication.</td>
+</tr>
+<tr>
+<td><strong>/usr/share/mysql/</strong></td>
+<td><strong>Static Shared Resources</strong></td>
+<td>Localized error message files, character set definitions, collations, and timezone SQL scripts.</td>
+</tr>
+<tr>
+<td><strong>/usr/share/doc/mysql*</strong></td>
+<td><strong>Documentation</strong></td>
+<td>Package changelogs, copyright notices, and Ubuntu-specific README documentation.</td>
+</tr>
+<tr>
+<td><strong>/lib/systemd/system/</strong></td>
+<td><strong>Systemd Service Unit</strong></td>
+<td>Contains mysql.service, defining service startup, restart policies, and runtime permissions for systemd.</td>
+</tr>
+<tr>
+<td><strong>/etc/apparmor.d/</strong></td>
+<td><strong>AppArmor Security Profile</strong></td>
+<td>Contains usr.sbin.mysqld, enforcing kernel-level access controls on which filesystem paths MySQL may access.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>2. Dedicated Security Sandboxes (/var/lib/mysql-*)</strong></p>
+<hr />
+<table>
+<thead>
+<tr>
+<th><strong>Directory</strong></th>
+<th><strong>System Variable / Feature</strong></th>
+<th><strong>Security Purpose &amp; Behavior</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>/var/lib/mysql-files/</strong></td>
+<td><strong>secure_file_priv</strong></td>
+<td>Prevents users with the FILE privilege from reading arbitrary OS files (e.g., /etc/passwd) or writing scripts outside this folder. Remains empty unless file import/export SQL commands are executed.</td>
+</tr>
+<tr>
+<td><strong>/var/lib/mysql-keyring/</strong></td>
+<td><strong>Keyring Component / Plugin</strong></td>
+<td>Separates master encryption keys from encrypted database backups in /var/lib/mysql. Pre-authorized in AppArmor. Remains empty unless Data-at-Rest encryption is configured.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>3. Inside /etc/mysql/ (Configuration Hierarchy)</strong></p>
+<hr />
+<table>
+<thead>
+<tr>
+<th><strong>File Path</strong></th>
+<th><strong>Scope</strong></th>
+<th><strong>Purpose &amp; Editing Guidance</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>/etc/mysql/my.cnf</strong></td>
+<td><strong>Master Entry Point</strong></td>
+<td>Symlinked via /etc/alternatives/my.cnf; includes configuration snippets from conf.d/ and mysql.conf.d/.</td>
+</tr>
+<tr>
+<td><strong>/etc/mysql/mysql.conf.d/mysqld.cnf</strong></td>
+<td><strong>Server Daemon Config</strong></td>
+<td>Primary server configuration file. Edit here to adjust bind-address, port, datadir, InnoDB buffer pool, and logging.</td>
+</tr>
+<tr>
+<td><strong>/etc/mysql/mysql.conf.d/mysql.cnf</strong></td>
+<td><strong>Client Config</strong></td>
+<td>Default options applied to the standard mysql command-line client.</td>
+</tr>
+<tr>
+<td><strong>/etc/mysql/conf.d/mysql.cnf</strong></td>
+<td><strong>Global Client Overrides</strong></td>
+<td>Additional user-level overrides for MySQL client utilities.</td>
+</tr>
+<tr>
+<td><strong>/etc/mysql/conf.d/mysqldump.cnf</strong></td>
+<td><strong>Backup Tool Config</strong></td>
+<td>Default parameters for mysqldump (such as quick mode, quote-names, and max_allowed_packet).</td>
+</tr>
+<tr>
+<td><strong>/etc/mysql/debian.cnf</strong></td>
+<td><strong>System Maintenance</strong></td>
+<td>Auto-generated credentials used by Ubuntu maintenance and logrotate scripts. Do not manually edit or delete.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>4. Inside /var/lib/mysql/ (Data &amp; Engine Internals)</strong></p>
+<hr />
+<table>
+<thead>
+<tr>
+<th><strong>File / Subdirectory</strong></th>
+<th><strong>Component Type</strong></th>
+<th><strong>Storage Role &amp; Technical Usage</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>&lt;database_name&gt;/</strong></td>
+<td><strong>User Schema Folder</strong></td>
+<td>One folder per user database. Contains individual &lt;table_name&gt;.ibd files holding both table rows and indexes.</td>
+</tr>
+<tr>
+<td><strong>mysql/</strong></td>
+<td><strong>System Schema</strong></td>
+<td>Stores user accounts, passwords, roles, privileges, and timezone tables.</td>
+</tr>
+<tr>
+<td><strong>performance_schema/</strong></td>
+<td><strong>Monitoring Schema</strong></td>
+<td>Internal schema tables tracking server execution metrics, waits, and memory usage.</td>
+</tr>
+<tr>
+<td><strong>sys/</strong></td>
+<td><strong>Helper Views Schema</strong></td>
+<td>Provides human-readable views summarizing data from performance_schema.</td>
+</tr>
+<tr>
+<td><strong>mysql.ibd</strong></td>
+<td><strong>Data Dictionary</strong></td>
+<td>Unified InnoDB tablespace storing all table schemas, column definitions, and metadata (replaces legacy .frm files).</td>
+</tr>
+<tr>
+<td><strong>ibdata1</strong></td>
+<td><strong>System Tablespace</strong></td>
+<td>Stores InnoDB change buffer, doublewrite metadata, and internal system structures.</td>
+</tr>
+<tr>
+<td><strong>ib_16384_0.dblwr (etc.)</strong></td>
+<td><strong>Doublewrite Buffer</strong></td>
+<td>Protects data integrity against partial page writes caused by sudden power loss or OS crashes.</td>
+</tr>
+<tr>
+<td><strong>innodb_redo/ (ib_redo*)</strong></td>
+<td><strong>Redo Logs</strong></td>
+<td>Sequential crash-recovery logs ensuring durability of committed transactions (replaces ib_logfile0/1 in MySQL 8.0.30+).</td>
+</tr>
+<tr>
+<td><strong>innodb_temp/</strong></td>
+<td><strong>Temporary Tablespaces</strong></td>
+<td>Stores internal temporary tables created during large sorts, GROUP BY, or complex JOIN queries.</td>
+</tr>
+<tr>
+<td><strong>undo_001, undo_002</strong></td>
+<td><strong>Undo Tablespaces</strong></td>
+<td>Retains previous row versions to support transaction rollbacks and Multi-Version Concurrency Control (MVCC).</td>
+</tr>
+<tr>
+<td><strong>ib_buffer_pool</strong></td>
+<td><strong>Buffer Pool Dump</strong></td>
+<td>Saves frequently accessed page IDs on shutdown so InnoDB warms up its memory cache rapidly on restart.</td>
+</tr>
+<tr>
+<td><strong>binlog.000001 &amp; .index</strong></td>
+<td><strong>Binary Logs</strong></td>
+<td>Records all database modifications sequentially for point-in-time recovery and primary-replica replication.</td>
+</tr>
+<tr>
+<td><strong>auto.cnf</strong></td>
+<td><strong>Server Identity</strong></td>
+<td>Auto-generated unique server_uuid required for replication topology identification.</td>
+</tr>
+<tr>
+<td><strong>ca.pem, server-*.pem</strong></td>
+<td><strong>SSL/TLS Certificates</strong></td>
+<td>Auto-generated Certificate Authority, server certificate, and private key for encrypted client connections.</td>
+</tr>
+<tr>
+<td><strong>private_key.pem, public_key.pem</strong></td>
+<td><strong>RSA Key Pair</strong></td>
+<td>Used for secure password exchange under caching_sha2_password over unencrypted connections.</td>
+</tr>
+<tr>
+<td><strong>mysql_upgrade_history</strong></td>
+<td><strong>Upgrade Log</strong></td>
+<td>JSON file recording the history of MySQL server version upgrades performed against this data directory.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>5. Quick Verification Commands on Ubuntu</strong></p>
+<hr />
+<table>
+<thead>
+<tr>
+<th><strong>Command</strong></th>
+<th><strong>Purpose</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>which mysqld &amp;&amp; which mysql</strong></td>
+<td>Verify exact binary paths for the server daemon and CLI client.</td>
+</tr>
+<tr>
+<td><strong>mysql -e "SHOW VARIABLES LIKE 'datadir';"</strong></td>
+<td>Confirm the active data directory path configured in the running server.</td>
+</tr>
+<tr>
+<td><strong>mysql -e "SHOW VARIABLES LIKE 'secure_file_priv';"</strong></td>
+<td>Verify the active import/export sandbox folder.</td>
+</tr>
+<tr>
+<td><strong>dpkg -L mysql-server-core-8.0 mysql-server-8.0</strong></td>
+<td>List every file installed on the filesystem by the core Ubuntu MySQL server packages.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-configuration">6. Configuration<a class="headerlink" href="#6-configuration" title="Permanent link">&para;</a></h2>
+<p>The relocation is <strong>config-only</strong>. No environment variables, no shell profile changes, and no systemd unit edits are needed — <code>ExecStart</code> is a bare <code>/usr/sbin/mysqld</code> with no <code>--datadir</code>.</p>
+<p>Find the single line that needs changing:</p>
+<div class="highlight"><pre><span></span><code>grep<span class="w"> </span>-rn<span class="w"> </span><span class="s1">&#39;datadir&#39;</span><span class="w"> </span>/etc/mysql/
+<span class="c1"># /etc/mysql/mysql.conf.d/mysqld.cnf:33:datadir = /var/lib/mysql</span>
+</code></pre></div>
+<p>Edit it:</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>cp<span class="w"> </span>/etc/mysql/mysql.conf.d/mysqld.cnf<span class="w"> </span>/etc/mysql/mysql.conf.d/mysqld.cnf.bak
+and<span class="w"> </span>change<span class="w"> </span>
+<span class="nv">datadir</span><span class="w">         </span><span class="o">=</span><span class="w"> </span>/u01/mysql/data
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="na">log-error</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="s">/u01/mysql/data/error.log</span>
+</code></pre></div>
+<h3 id="in-etcmysql-there-are-multiple-filesto-know-which-file-is-which">In /etc/mysql there are multiple files;To know Which file is which<a class="headerlink" href="#in-etcmysql-there-are-multiple-filesto-know-which-file-is-which" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/etc/mysql/mysql.conf.d/mysqld.cnf</code></td>
+<td><strong>The server config.</strong> Edit this. Ships with only four settings — <code>pid-file</code>, <code>socket</code>, <code>datadir</code>, <code>log-error</code>.</td>
+</tr>
+<tr>
+<td><code>/etc/mysql/my.cnf</code></td>
+<td>Symlink managed by <code>update-alternatives</code>; only <code>!includedir</code> lines. Leave alone.</td>
+</tr>
+<tr>
+<td><code>/etc/mysql/my.cnf.fallback</code></td>
+<td>Backup used if the symlink breaks. Leave alone.</td>
+</tr>
+<tr>
+<td><code>/etc/mysql/mysql.cnf</code></td>
+<td>Further include directives. Leave alone.</td>
+</tr>
+<tr>
+<td><code>/etc/mysql/conf.d/mysql.cnf</code></td>
+<td><code>[mysql]</code> client section. Leave alone.</td>
+</tr>
+</tbody>
+</table>
+<p>Only four parameters in <code>mysqld.cnf</code> is normal. MySQL's roughly 600 system variables all have defaults compiled into the binary; the config file exists only to override them. There is no exhaustive parameter file on disk, unlike an Oracle <code>pfile</code>.</p>
+<p>To see what is actually in effect, and where each value came from:</p>
+<div class="highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="k">GLOBAL</span><span class="w"> </span><span class="n">VARIABLES</span><span class="p">;</span>
+
+<span class="k">SELECT</span><span class="w"> </span><span class="n">VARIABLE_NAME</span><span class="p">,</span><span class="w"> </span><span class="n">VARIABLE_SOURCE</span><span class="p">,</span><span class="w"> </span><span class="n">VARIABLE_PATH</span><span class="p">,</span><span class="w"> </span><span class="n">VARIABLE_VALUE</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">performance_schema</span><span class="p">.</span><span class="n">variables_info</span><span class="w"> </span><span class="n">vi</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">performance_schema</span><span class="p">.</span><span class="n">global_variables</span><span class="w"> </span><span class="n">gv</span><span class="w"> </span><span class="k">USING</span><span class="w"> </span><span class="p">(</span><span class="n">VARIABLE_NAME</span><span class="p">)</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">VARIABLE_SOURCE</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="s1">&#39;COMPILED&#39;</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">VARIABLE_NAME</span><span class="p">;</span>
+</code></pre></div>
+<p><code>VARIABLE_SOURCE</code> is the closest equivalent to <code>v$parameter.ISDEFAULT</code>: <code>COMPILED</code>, <code>GLOBAL</code> (a config file, named in <code>VARIABLE_PATH</code>), <code>COMMAND_LINE</code>, <code>DYNAMIC</code>, <code>PERSISTED</code>.</p>
+<h3 id="verify-before-starting">Verify before starting<a class="headerlink" href="#verify-before-starting" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>-u<span class="w"> </span>mysql<span class="w"> </span>mysqld<span class="w"> </span>--verbose<span class="w"> </span>--help<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">&#39;^(datadir|tmpdir|log-error|secure-file-priv|log-bin) &#39;</span>
+</code></pre></div>
+<p>This parses the full config set without starting the server. It must print <code>/u01/mysql/data/</code>. This is the gate — do not proceed until it does.</p>
+<h3 id="drop-in-alternative">Drop-in alternative<a class="headerlink" href="#drop-in-alternative" title="Permanent link">&para;</a></h3>
+<p><code>mysqld.cnf</code> is a dpkg <em>conffile</em>, so a package upgrade prompts "keep local / install maintainer's version". A drop-in avoids that and keeps tuning visibly separate:</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>vi<span class="w"> </span>/etc/mysql/mysql.conf.d/z-custom.cnf
+</code></pre></div>
+<p>Files in <code>mysql.conf.d/</code> are read alphabetically and the last value wins, so a <code>z-</code> prefix overrides <code>mysqld.cnf</code>. Never set the same parameter in both files.</p>
+<p>Also note MySQL 8's <code>SET PERSIST</code> writes to <code>/u01/mysql/data/mysqld-auto.cnf</code>, a third place config can live:</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>cat<span class="w"> </span>/u01/mysql/data/mysqld-auto.cnf<span class="w"> </span><span class="m">2</span>&gt;/dev/null
+</code></pre></div>
+<h2 id="7-apparmor">7. AppArmor<a class="headerlink" href="#7-apparmor" title="Permanent link">&para;</a></h2>
+<p>This is the step that catches people out. A datadir relocation that works unchanged on RHEL is <strong>silently denied on Ubuntu</strong> unless AppArmor is handled — the same class of problem as forgetting <code>restorecon</code> under SELinux, with different tooling.</p>
+<p>AppArmor is path-based, not label-based: the shipped profile grants <code>/var/lib/mysql/** rwk,</code> and <code>/u01/mysql/data</code> is simply not mentioned. With the profile in enforce mode, <code>mysqld</code> is blocked from its own datadir and fails to start.</p>
+<p>Check whether a profile is loaded and in which mode:</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>aa-status<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>mysqld
+ls<span class="w"> </span>-l<span class="w"> </span>/etc/apparmor.d/usr.sbin.mysqld
+
+sudo<span class="w"> </span>aa-status<span class="w"> </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span>-n<span class="w"> </span><span class="s1">&#39;/enforce mode/,/profiles are in complain/p&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-q<span class="w"> </span>mysqld<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;ENFORCE - must fix before starting&quot;</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;complain - would only log&quot;</span>
+</code></pre></div>
+<p>On this host: <code>/usr/sbin/mysqld</code> loaded, <strong>enforce</strong> mode.</p>
+<h3 id="fix-one-alias-line">Fix — one alias line<a class="headerlink" href="#fix-one-alias-line" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;alias /var/lib/mysql/ -&gt; /u01/mysql/data/,&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>tee<span class="w"> </span>-a<span class="w"> </span>/etc/apparmor.d/tunables/alias
+sudo<span class="w"> </span>apparmor_parser<span class="w"> </span>-r<span class="w"> </span>/etc/apparmor.d/usr.sbin.mysqld
+sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>apparmor
+</code></pre></div>
+<p><code>alias &lt;from&gt; -&gt; &lt;to&gt;,</code> makes every existing rule written against <code>&lt;from&gt;</code> apply to <code>&lt;to&gt;</code> as well. Trailing slashes and the trailing comma are required syntax.</p>
+<p>This is preferable to enumerating explicit rules in <code>/etc/apparmor.d/local/usr.sbin.mysqld</code>, because it stays correct when a package update adds rules to the shipped profile.</p>
+<h3 id="if-it-still-fails">If it still fails<a class="headerlink" href="#if-it-still-fails" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>grep<span class="w"> </span>DENIED<span class="w"> </span>/var/log/syslog<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
+sudo<span class="w"> </span>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>apparmor<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
+</code></pre></div>
+<p><code>apparmor="DENIED"</code> lines name the exact path and permission missing. Add them to <code>/etc/apparmor.d/local/usr.sbin.mysqld</code> and re-parse. Note that the <code>k</code> permission is file locking — InnoDB needs it, and omitting it produces a confusing "Can't lock file" at startup.</p>
+<p>To collect every denial in one startup attempt rather than fixing them one at a time, flip just this profile to complain mode, start, read the log, then switch back:</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>aa-complain<span class="w"> </span>/usr/sbin/mysqld
+sudo<span class="w"> </span>aa-enforce<span class="w">  </span>/usr/sbin/mysqld
+</code></pre></div>
+<p>Do not leave a stage box running with the profile disabled — the difference from production will not surface until the same change is attempted there.</p>
+<h2 id="8-log-rotation">8. Log rotation<a class="headerlink" href="#8-log-rotation" title="Permanent link">&para;</a></h2>
+<p>Oracle's <code>mysql-community-server</code> package ships <strong>no</strong> logrotate config — Ubuntu's own <code>mysql-server</code> does, which is why <code>/etc/logrotate.d/mysql-server</code> does not exist here. Confirm:</p>
+<div class="highlight"><pre><span></span><code>ls<span class="w"> </span>-l<span class="w"> </span>/etc/logrotate.d/<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>mysql
+</code></pre></div>
+<p>Empty output means the error log never rotates. Create it:</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>tee<span class="w"> </span>/etc/logrotate.d/mysql<span class="w"> </span>&gt;/dev/null<span class="w"> </span><span class="s">&lt;&lt;&#39;EOF&#39;</span>
+<span class="s">/u01/mysql/data/error.log {</span>
+<span class="s">        daily</span>
+<span class="s">        rotate 14</span>
+<span class="s">        missingok</span>
+<span class="s">        notifempty</span>
+<span class="s">        compress</span>
+<span class="s">        delaycompress</span>
+<span class="s">        copytruncate</span>
+<span class="s">        create 640 mysql mysql</span>
+<span class="s">}</span>
+<span class="s">EOF</span>
+
+sudo<span class="w"> </span>logrotate<span class="w"> </span>-d<span class="w"> </span>/etc/logrotate.d/mysql
+</code></pre></div>
+<p><code>copytruncate</code> is the important directive. It copies the file then truncates the original in place, so <code>mysqld</code> keeps writing to the same inode and needs no signal. Without it, rotation renames the file and <code>mysqld</code> silently keeps logging to the renamed one — the live <code>error.log</code> stays empty forever. That is the classic mistake with this particular log.</p>
+<p>The alternative is a <code>postrotate</code> block calling <code>mysqladmin flush-logs</code>, which avoids the small race window where lines can be lost during the copy. It needs credentials via <code>/etc/mysql/debian.cnf</code>, which Oracle's packages do not ship.</p>
+<p><code>-d</code> is a dry run. On first run it reports "log has already been rotated" because no state file existed and logrotate recorded the current time as the baseline; rotation begins the next day.</p>
+<p>This is a one-time setup per server. <code>logrotate.timer</code> fires daily and processes everything in <code>/etc/logrotate.d/</code>:</p>
+<div class="highlight"><pre><span></span><code>systemctl<span class="w"> </span>list-timers<span class="w"> </span>logrotate.timer<span class="w"> </span>--no-pager
+</code></pre></div>
+<p>Note the error log path on this host resolved to <code>/u01/mysql/data/error.log</code>, not the packaged <code>/var/log/mysql/error.log</code> — the <code>log-error</code> line in <code>mysqld.cnf</code> was changed along with <code>datadir</code>. The logrotate config above matches that.</p>
+<h2 id="9-start-verify-reboot-test">9. Start, verify, reboot test<a class="headerlink" href="#9-start-verify-reboot-test" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>systemctl<span class="w"> </span>start<span class="w"> </span>mysql
+systemctl<span class="w"> </span>status<span class="w"> </span>mysql<span class="w"> </span>--no-pager
+sudo<span class="w"> </span>tail<span class="w"> </span>-40<span class="w"> </span>/u01/mysql/data/error.log
+</code></pre></div>
+<p>Confirm the resolved paths:</p>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="o">@@</span><span class="n">datadir</span><span class="p">,</span><span class="w"> </span><span class="o">@@</span><span class="k">version</span><span class="p">,</span><span class="w"> </span><span class="o">@@</span><span class="n">log_error</span><span class="p">,</span><span class="w"> </span><span class="o">@@</span><span class="n">log_bin_basename</span><span class="err">\</span><span class="k">G</span>
+</code></pre></div>
+<p>Result on this host:</p>
+<div class="highlight"><pre><span></span><code>         @@datadir: /u01/mysql/data/
+         @@version: 8.4.13
+       @@log_error: /u01/mysql/data/error.log
+@@log_bin_basename: /u01/mysql/data/binlog
+</code></pre></div>
+<p>Binary logs are on by default in 8.4 and live inside the datadir under the default basename, so they moved with the data automatically.</p>
+<p>Confirm nothing still holds a file handle on the old path:</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>lsof<span class="w"> </span>-p<span class="w"> </span><span class="s2">&quot;</span><span class="k">$(</span>systemctl<span class="w"> </span>show<span class="w"> </span>-p<span class="w"> </span>MainPID<span class="w"> </span>--value<span class="w"> </span>mysql<span class="k">)</span><span class="s2">&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;/var/lib/mysql&#39;</span>
+<span class="c1"># must print: 0</span>
+</code></pre></div>
+<h3 id="reboot-test">Reboot test<a class="headerlink" href="#reboot-test" title="Permanent link">&para;</a></h3>
+<p>This is the real gate — it catches a bad fstab entry or a missed AppArmor rule now rather than during an incident.</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>mysql
+sudo<span class="w"> </span>reboot
+</code></pre></div>
+<p>After it returns:</p>
+<div class="highlight"><pre><span></span><code>df<span class="w"> </span>-h<span class="w"> </span>/u01
+systemctl<span class="w"> </span>status<span class="w"> </span>mysql<span class="w"> </span>--no-pager
+mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">&quot;SELECT @@datadir;&quot;</span>
+sudo<span class="w"> </span>grep<span class="w"> </span>DENIED<span class="w"> </span>/var/log/syslog<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-10
+</code></pre></div>
+<p>All four passed on this host.</p>
+<h3 id="cleanup">Cleanup<a class="headerlink" href="#cleanup" title="Permanent link">&para;</a></h3>
+<p>Once satisfied, reclaim the parked copy:</p>
+<div class="highlight"><pre><span></span><code>ls<span class="w"> </span>-ld<span class="w"> </span>/var/lib/mysql*<span class="w"> </span><span class="m">2</span>&gt;/dev/null
+sudo<span class="w"> </span>rm<span class="w"> </span>-rf<span class="w"> </span>/var/lib/mysql_org
+</code></pre></div>
+<h3 id="if-startup-fails">If startup fails<a class="headerlink" href="#if-startup-fails" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>tail<span class="w"> </span>-60<span class="w"> </span>/u01/mysql/data/error.log
+sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>mysql<span class="w"> </span>-n<span class="w"> </span><span class="m">60</span><span class="w"> </span>--no-pager
+sudo<span class="w"> </span>grep<span class="w"> </span>DENIED<span class="w"> </span>/var/log/syslog<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
+</code></pre></div>
+<p>A permission error with no AppArmor denial almost always means ownership or mode on <code>/u01/mysql/data</code>.</p>
+<h2 id="10-network-access-and-firewall">10. Network access and firewall<a class="headerlink" href="#10-network-access-and-firewall" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="o">@@</span><span class="n">bind_address</span><span class="p">,</span><span class="w"> </span><span class="o">@@</span><span class="n">port</span><span class="p">;</span>
+<span class="c1">-- * | 3306</span>
+</code></pre></div>
+<p><code>*</code> means <code>mysqld</code> listens on all interfaces, IPv4 and IPv6. No config change was needed — <code>mysqld.cnf</code> has no <code>bind-address</code> line, so it takes the 8.4 default. (Ubuntu's own packages set <code>127.0.0.1</code>, which would have required a change.)</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>ss<span class="w"> </span>-tlnp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="m">3306</span>
+<span class="c1"># LISTEN 0 151  *:3306   users:((&quot;mysqld&quot;,pid=987,fd=21))</span>
+<span class="c1"># LISTEN 0 70   *:33060  users:((&quot;mysqld&quot;,pid=987,fd=19))</span>
+</code></pre></div>
+<p><code>33060</code> is the X protocol (MySQL Shell document store). If nothing uses it, close the listener with <code>mysqlx = 0</code> in <code>mysqld.cnf</code>.</p>
+<h3 id="ufw">ufw<a class="headerlink" href="#ufw" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>ufw<span class="w"> </span>status<span class="w"> </span>verbose
+sudo<span class="w"> </span>ufw<span class="w"> </span>allow<span class="w"> </span><span class="m">3306</span>/tcp
+</code></pre></div>
+<p>On this host <code>ufw status</code> reports <strong>inactive</strong>, so it filters nothing and the <code>allow</code> rule is stored but dormant. Note the two outputs look contradictory but are not:</p>
+<ul>
+<li>
+<p><code>systemctl status ufw</code> showing <code>active (exited)</code> only means the init script ran and exited.</p>
+</li>
+<li>
+<p><code>ufw status</code> is the authoritative answer. <code>inactive</code> means no rules are applied — hence <code>ufw reload</code> replying "Firewall not enabled (skipping reload)".</p>
+</li>
+</ul>
+<p>Leaving ufw off is the normal Azure pattern; the NSG does this job, and enabling ufw adds a second place to debug.</p>
+<h3 id="azure-nsg">Azure NSG<a class="headerlink" href="#azure-nsg" title="Permanent link">&para;</a></h3>
+<p>The NSG is the only thing in front of port 3306.</p>
+<div class="highlight"><pre><span></span><code>az<span class="w"> </span>network<span class="w"> </span>nsg<span class="w"> </span>rule<span class="w"> </span>list<span class="w"> </span>--nsg-name<span class="w"> </span>&lt;nsg&gt;<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>-o<span class="w"> </span>table
+
+az<span class="w"> </span>network<span class="w"> </span>nsg<span class="w"> </span>rule<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--nsg-name<span class="w"> </span>&lt;nsg&gt;<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--name<span class="w"> </span>allow-mysql-3306<span class="w"> </span>--priority<span class="w"> </span><span class="m">1010</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--direction<span class="w"> </span>Inbound<span class="w"> </span>--access<span class="w"> </span>Allow<span class="w"> </span>--protocol<span class="w"> </span>Tcp<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--source-address-prefixes<span class="w"> </span><span class="m">10</span>.0.1.0/24<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--destination-port-ranges<span class="w"> </span><span class="m">3306</span>
+</code></pre></div>
+<p>Narrow <code>--source-address-prefixes</code> to the specific subnet or host. Accounts on this instance are created with host <code>'%'</code>, so the NSG is what actually limits who can reach the port.</p>
+<h3 id="remote-root">Remote root<a class="headerlink" href="#remote-root" title="Permanent link">&para;</a></h3>
+<p><code>root</code> exists only as <code>root@localhost</code> and cannot connect remotely:</p>
+<div class="highlight"><pre><span></span><code>ERROR 1045 (28000): Access denied for user &#39;root&#39;@&#39;4.240.101.146&#39; (using password: YES)
+</code></pre></div>
+<p>That error proves the network path works — an auth rejection, not a timeout. The fix is to connect as an application or admin account, not to create <code>root@'%'</code>. For admin work, SSH to the host and use the local socket.</p>
+<h3 id="diagnosing-a-failed-remote-connection">Diagnosing a failed remote connection<a class="headerlink" href="#diagnosing-a-failed-remote-connection" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hangs / timeout</td>
+<td>NSG blocking</td>
+</tr>
+<tr>
+<td><code>Access denied</code></td>
+<td>Network fine; credentials or grant</td>
+</tr>
+<tr>
+<td>Connects</td>
+<td>Done</td>
+</tr>
+</tbody>
+</table>
+<h2 id="11-database-users-and-grants">11. Database, users and grants<a class="headerlink" href="#11-database-users-and-grants" title="Permanent link">&para;</a></h2>
+<h3 id="application-user">Application user<a class="headerlink" href="#application-user" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="n">staging_db</span>
+<span class="w">  </span><span class="nb">CHARACTER</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">utf8mb4</span><span class="w"> </span><span class="k">COLLATE</span><span class="w"> </span><span class="n">utf8mb4_0900_ai_ci</span><span class="p">;</span>
+
+<span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">&#39;staging_db_user&#39;</span><span class="o">@</span><span class="s1">&#39;%&#39;</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="s1">&#39;&lt;password&gt;&#39;</span><span class="p">;</span>
+
+<span class="k">GRANT</span><span class="w"> </span><span class="k">SELECT</span><span class="p">,</span><span class="w"> </span><span class="k">INSERT</span><span class="p">,</span><span class="w"> </span><span class="k">UPDATE</span><span class="p">,</span><span class="w"> </span><span class="k">DELETE</span><span class="p">,</span>
+<span class="w">      </span><span class="k">CREATE</span><span class="p">,</span><span class="w"> </span><span class="k">ALTER</span><span class="p">,</span><span class="w"> </span><span class="k">DROP</span><span class="p">,</span><span class="w"> </span><span class="k">INDEX</span><span class="p">,</span><span class="w"> </span><span class="k">REFERENCES</span><span class="p">,</span>
+<span class="w">      </span><span class="k">CREATE</span><span class="w"> </span><span class="k">VIEW</span><span class="p">,</span><span class="w"> </span><span class="k">SHOW</span><span class="w"> </span><span class="k">VIEW</span><span class="p">,</span>
+<span class="w">      </span><span class="k">CREATE</span><span class="w"> </span><span class="k">ROUTINE</span><span class="p">,</span><span class="w"> </span><span class="k">ALTER</span><span class="w"> </span><span class="k">ROUTINE</span><span class="p">,</span><span class="w"> </span><span class="k">EXECUTE</span><span class="p">,</span>
+<span class="w">      </span><span class="k">CREATE</span><span class="w"> </span><span class="k">TEMPORARY</span><span class="w"> </span><span class="n">TABLES</span><span class="p">,</span><span class="w"> </span><span class="k">LOCK</span><span class="w"> </span><span class="n">TABLES</span><span class="p">,</span>
+<span class="w">      </span><span class="k">TRIGGER</span><span class="p">,</span><span class="w"> </span><span class="n">EVENT</span>
+<span class="k">ON</span><span class="w"> </span><span class="n">staging_db</span><span class="p">.</span><span class="o">*</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">&#39;staging_db_user&#39;</span><span class="o">@</span><span class="s1">&#39;%&#39;</span><span class="p">;</span>
+</code></pre></div>
+<p>Database-level grants work on a database that does not exist yet — the row sits in <code>mysql.db</code> until the schema is created. (Table-level grants do error if the table is absent.) Because <code>CREATE</code> is granted, the user can create <code>staging_db</code> itself, so a dump containing <code>CREATE DATABASE</code> restores without root.</p>
+<p><code>utf8mb4</code> is the 8.4 default and the only one to use; the legacy <code>utf8</code> alias is 3-byte and cannot store emoji or some CJK characters.</p>
+<h3 id="what-each-privilege-covers">What each privilege covers<a class="headerlink" href="#what-each-privilege-covers" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Privileges</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DML</td>
+<td><code>SELECT, INSERT, UPDATE, DELETE</code></td>
+<td>Row operations</td>
+</tr>
+<tr>
+<td>DDL</td>
+<td><code>CREATE, ALTER, DROP, INDEX, REFERENCES</code></td>
+<td>Tables and indexes; <code>REFERENCES</code> is required for foreign keys</td>
+</tr>
+<tr>
+<td>Objects</td>
+<td><code>CREATE VIEW, SHOW VIEW, CREATE ROUTINE, ALTER ROUTINE, EXECUTE, TRIGGER, EVENT</code></td>
+<td>Views, procedures, functions, triggers, scheduled events</td>
+</tr>
+<tr>
+<td>Session</td>
+<td><code>CREATE TEMPORARY TABLES, LOCK TABLES</code></td>
+<td>Temp tables; <code>LOCK TABLES</code> is needed by <code>mysqldump</code> without <code>--single-transaction</code></td>
+</tr>
+</tbody>
+</table>
+<p>Deliberately excluded: <code>GRANT OPTION</code>, <code>FILE</code>, <code>SUPER</code>, <code>RELOAD</code>, <code>PROCESS</code>, <code>SHUTDOWN</code>, <code>REPLICATION *</code>.</p>
+<h3 id="admin-account-for-the-restore">Admin account for the restore<a class="headerlink" href="#admin-account-for-the-restore" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">&#39;btadmin&#39;</span><span class="o">@</span><span class="s1">&#39;%&#39;</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="s1">&#39;&lt;password&gt;&#39;</span><span class="p">;</span>
+<span class="k">GRANT</span><span class="w"> </span><span class="k">ALL</span><span class="w"> </span><span class="k">PRIVILEGES</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="o">*</span><span class="p">.</span><span class="o">*</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">&#39;btadmin&#39;</span><span class="o">@</span><span class="s1">&#39;%&#39;</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="k">GRANT</span><span class="w"> </span><span class="k">OPTION</span><span class="p">;</span>
+</code></pre></div>
+<p>At global level <code>ALL PRIVILEGES</code> grants every static privilege including the legacy <code>SUPER</code>, <strong>and</strong> every dynamic privilege registered at that moment — <code>SYSTEM_VARIABLES_ADMIN</code>, <code>SET_USER_ID</code>, <code>BACKUP_ADMIN</code>, <code>CONNECTION_ADMIN</code> and the rest. It does not cover <code>PROXY</code>, nor dynamic privileges registered later by a component installed afterwards.</p>
+<p>Scoping this account to the backup host's IP rather than <code>'%'</code> gives identical capability with the exposure closed:</p>
+<div class="highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">&#39;btadmin&#39;</span><span class="o">@</span><span class="s1">&#39;4.240.101.146&#39;</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="s1">&#39;&lt;password&gt;&#39;</span><span class="p">;</span>
+<span class="k">GRANT</span><span class="w"> </span><span class="k">ALL</span><span class="w"> </span><span class="k">PRIVILEGES</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="o">*</span><span class="p">.</span><span class="o">*</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">&#39;btadmin&#39;</span><span class="o">@</span><span class="s1">&#39;4.240.101.146&#39;</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="k">GRANT</span><span class="w"> </span><span class="k">OPTION</span><span class="p">;</span>
+</code></pre></div>
+<h3 id="role-based-alternative">Role-based alternative<a class="headerlink" href="#role-based-alternative" title="Permanent link">&para;</a></h3>
+<p>Cleaner once there is more than one app user:</p>
+<div class="highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="s1">&#39;app_rw&#39;</span><span class="p">;</span>
+<span class="k">GRANT</span><span class="w"> </span><span class="k">SELECT</span><span class="p">,</span><span class="w"> </span><span class="k">INSERT</span><span class="p">,</span><span class="w"> </span><span class="k">UPDATE</span><span class="p">,</span><span class="w"> </span><span class="k">DELETE</span><span class="p">,</span><span class="w"> </span><span class="k">CREATE</span><span class="p">,</span><span class="w"> </span><span class="k">ALTER</span><span class="p">,</span><span class="w"> </span><span class="k">DROP</span><span class="p">,</span><span class="w"> </span><span class="k">INDEX</span><span class="p">,</span><span class="w"> </span><span class="k">REFERENCES</span><span class="p">,</span>
+<span class="w">      </span><span class="k">CREATE</span><span class="w"> </span><span class="k">VIEW</span><span class="p">,</span><span class="w"> </span><span class="k">SHOW</span><span class="w"> </span><span class="k">VIEW</span><span class="p">,</span><span class="w"> </span><span class="k">CREATE</span><span class="w"> </span><span class="k">ROUTINE</span><span class="p">,</span><span class="w"> </span><span class="k">ALTER</span><span class="w"> </span><span class="k">ROUTINE</span><span class="p">,</span><span class="w"> </span><span class="k">EXECUTE</span><span class="p">,</span>
+<span class="w">      </span><span class="k">CREATE</span><span class="w"> </span><span class="k">TEMPORARY</span><span class="w"> </span><span class="n">TABLES</span><span class="p">,</span><span class="w"> </span><span class="k">LOCK</span><span class="w"> </span><span class="n">TABLES</span><span class="p">,</span><span class="w"> </span><span class="k">TRIGGER</span><span class="p">,</span><span class="w"> </span><span class="n">EVENT</span>
+<span class="k">ON</span><span class="w"> </span><span class="n">staging_db</span><span class="p">.</span><span class="o">*</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">&#39;app_rw&#39;</span><span class="p">;</span>
+
+<span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">&#39;other_user&#39;</span><span class="o">@</span><span class="s1">&#39;%&#39;</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="s1">&#39;&lt;password&gt;&#39;</span><span class="p">;</span>
+<span class="k">GRANT</span><span class="w"> </span><span class="s1">&#39;app_rw&#39;</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">&#39;other_user&#39;</span><span class="o">@</span><span class="s1">&#39;%&#39;</span><span class="p">;</span>
+<span class="k">SET</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="k">ALL</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">&#39;other_user&#39;</span><span class="o">@</span><span class="s1">&#39;%&#39;</span><span class="p">;</span>
+</code></pre></div>
+<p><code>SET DEFAULT ROLE</code> has no Oracle equivalent and is the step people forget — without it the user connects with no privileges active at all. Check with <code>SELECT CURRENT_ROLE();</code>, which must not return <code>NONE</code>.</p>
+<h3 id="flush-privileges"><code>FLUSH PRIVILEGES</code><a class="headerlink" href="#flush-privileges" title="Permanent link">&para;</a></h3>
+<p>Not needed after <code>GRANT</code>, <code>REVOKE</code>, <code>CREATE USER</code>, <code>ALTER USER</code>, <code>DROP USER</code> or <code>SET PASSWORD</code> — all of those update disk and the in-memory privilege cache themselves. It is only required after modifying the grant tables directly with DML, which is discouraged anyway.</p>
+<h3 id="verification">Verification<a class="headerlink" href="#verification" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">GRANTS</span><span class="w"> </span><span class="k">FOR</span><span class="w"> </span><span class="s1">&#39;staging_db_user&#39;</span><span class="o">@</span><span class="s1">&#39;%&#39;</span><span class="p">;</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="k">user</span><span class="p">,</span><span class="w"> </span><span class="k">host</span><span class="p">,</span><span class="w"> </span><span class="n">plugin</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">mysql</span><span class="p">.</span><span class="k">user</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">user</span><span class="p">;</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">db</span><span class="p">,</span><span class="w"> </span><span class="k">user</span><span class="p">,</span><span class="w"> </span><span class="k">host</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">mysql</span><span class="p">.</span><span class="n">db</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">db</span><span class="p">;</span>
+</code></pre></div>
+<p>Test as the user — <code>SHOW DATABASES</code> should list only <code>staging_db</code> and <code>information_schema</code>:</p>
+<div class="highlight"><pre><span></span><code>mysql<span class="w"> </span>-u<span class="w"> </span>staging_db_user<span class="w"> </span>-p<span class="w"> </span>-h<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>-P<span class="w"> </span><span class="m">3306</span><span class="w"> </span>staging_db
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="k">CURRENT_USER</span><span class="p">(),</span><span class="w"> </span><span class="k">DATABASE</span><span class="p">();</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">t1</span><span class="w"> </span><span class="p">(</span><span class="n">id</span><span class="w"> </span><span class="nb">INT</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">20</span><span class="p">));</span>
+<span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">t1</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="s1">&#39;ok&#39;</span><span class="p">);</span>
+<span class="k">DROP</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">t1</span><span class="p">;</span>
+<span class="k">SHOW</span><span class="w"> </span><span class="n">DATABASES</span><span class="p">;</span>
+</code></pre></div>
+<h3 id="credential-handling">Credential handling<a class="headerlink" href="#credential-handling" title="Permanent link">&para;</a></h3>
+<p>Use a login path so no password appears on a command line or in <code>ps</code>:</p>
+<div class="highlight"><pre><span></span><code>mysql_config_editor<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--login-path<span class="o">=</span>staging<span class="w"> </span>--host<span class="o">=</span><span class="m">127</span>.0.0.1<span class="w"> </span>--user<span class="o">=</span>staging_db_user<span class="w"> </span>--password
+mysql<span class="w"> </span>--login-path<span class="o">=</span>staging<span class="w"> </span>staging_db
+</code></pre></div>
+<p>After a session where a password was typed inline: <code>rm -f ~/.mysql_history</code>.</p>
+<h2 id="12-backup-with-mydumper">12. Backup with mydumper<a class="headerlink" href="#12-backup-with-mydumper" title="Permanent link">&para;</a></h2>
+<p>Run from the backup host (<code>BackupPrimaryDBTablesV2</code>) against Browntape production on Azure Database for MySQL.</p>
+<div class="highlight"><pre><span></span><code>======================================================
+Backup Started  : 2026-12-07 12:29:51
+Host            : browntape-production.mysql.database.azure.com
+Output Location : /u01/backup/mydump_VAPT_Tenant
+Threads         : 2
+Backup Status   : SUCCESS
+Elapsed Time    : 1181 seconds
+Exit Code       : 0
+======================================================
+</code></pre></div>
+<h3 id="chunking-decides-restore-parallelism">Chunking decides restore parallelism<a class="headerlink" href="#chunking-decides-restore-parallelism" title="Permanent link">&para;</a></h3>
+<p>This is the single most important option, and it is set at <strong>dump</strong> time — it cannot be fixed later at restore time.</p>
+<p>The data from every table is written into a separate file. With <code>--rows</code>, each chunk of a table goes into its own file instead:</p>
+<table>
+<thead>
+<tr>
+<th>Dump</th>
+<th>File names</th>
+<th>Restore behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Without <code>--rows</code></td>
+<td><code>db.table.sql</code></td>
+<td>One big table = one file = <strong>one thread</strong>. Every other thread idles while it loads serially.</td>
+</tr>
+<tr>
+<td>With <code>--rows</code></td>
+<td><code>db.table.00000.00001.sql</code></td>
+<td>myloader loads chunks of the same table in parallel.</td>
+</tr>
+</tbody>
+</table>
+<p>Check which you have:</p>
+<div class="highlight"><pre><span></span><code>ls<span class="w"> </span>/u01/backup/mydump_VAPT_Tenant/<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
+ls<span class="w"> </span>/u01/backup/mydump_VAPT_Tenant/<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;\.[0-9]*\.sql&#39;</span>
+</code></pre></div>
+<p>The VAPT dump was chunked — file names such as <code>staging_db.queue_results.00000.00001.sql</code> appeared in the restore log, and 306 data files covered 244 tables.</p>
+<h3 id="recommended-dump-command">Recommended dump command<a class="headerlink" href="#recommended-dump-command" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>mydumper<span class="w"> </span>-h<span class="w"> </span>&lt;src&gt;<span class="w"> </span>-u<span class="w"> </span>&lt;user&gt;<span class="w"> </span>-p<span class="w"> </span>&lt;pw&gt;<span class="w"> </span>-B<span class="w"> </span>staging_db<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--rows<span class="o">=</span><span class="m">500000</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--threads<span class="o">=</span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--compress<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--trx-consistency-only<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--outputdir<span class="w"> </span>/u01/backup/dump
+</code></pre></div>
+<p><code>--rows</code> also accepts <code>MIN:START_AT:MAX</code> for adaptive chunking — it doubles the chunk size if a query takes under a second and halves it if over two, which handles uneven tables:</p>
+<div class="highlight"><pre><span></span><code>--rows<span class="o">=</span><span class="m">100000</span>:500000:2000000
+</code></pre></div>
+<p>If a dump was taken unchunked and a single huge table is bottlenecking the restore, re-dumping with <code>--rows</code> almost always costs less wall-clock time than letting one thread grind through it.</p>
+<h2 id="13-restore-with-myloader">13. Restore with myloader<a class="headerlink" href="#13-restore-with-myloader" title="Permanent link">&para;</a></h2>
+<p>The command actually run:</p>
+<div class="highlight"><pre><span></span><code>myloader<span class="w"> </span>--defaults-file<span class="o">=</span>/etc/mydumper.cnf<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--host<span class="o">=</span><span class="m">40</span>.64.25.207<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--user<span class="o">=</span>btadmin<span class="w"> </span>--password<span class="o">=</span>&lt;pw&gt;<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--directory<span class="o">=</span>/u01/backup/mydump_VAPT_Tenant<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--threads<span class="o">=</span><span class="m">2</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--innodb-optimize-keys<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--overwrite-tables<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--source-data<span class="o">=</span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--queries-per-transaction<span class="o">=</span><span class="m">50000</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--logfile<span class="o">=</span>/u01/backup/restore_VAPT.log<span class="w"> </span>-v<span class="w"> </span><span class="m">3</span>
+</code></pre></div>
+<p>Result: 2.1 GB loaded into <code>staging_db</code>, 244 tables, 306 data files.</p>
+<h3 id="key-options">Key options<a class="headerlink" href="#key-options" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--threads</code></td>
+<td>Restore threads. <code>2</code> is conservative; with chunked files and 8 vCPUs, <code>8</code> would likely halve wall-clock time.</td>
+</tr>
+<tr>
+<td><code>--max-threads-per-table</code></td>
+<td>Maximum threads per table, defaults to <code>--threads</code>. Lower it if one huge table starves the rest.</td>
+</tr>
+<tr>
+<td><code>--optimize-keys</code></td>
+<td>Creates tables without indexes and adds them after the table's data loads. Options: <code>AFTER_IMPORT_PER_TABLE</code> (default), <code>AFTER_IMPORT_ALL_TABLES</code>, <code>SKIP</code>.</td>
+</tr>
+<tr>
+<td><code>--queries-per-transaction</code></td>
+<td>INSERTs per transaction. <code>50000</code> is a reasonable bulk-load value.</td>
+</tr>
+<tr>
+<td><code>--logfile</code></td>
+<td>Sends myloader's output to a file instead of the terminal.</td>
+</tr>
+</tbody>
+</table>
+<p><code>--innodb-optimize-keys</code> as used above is <strong>deprecated</strong> — use <code>--optimize-keys</code> going forward. On a restore with many large tables, <code>AFTER_IMPORT_ALL_TABLES</code> sometimes wins because index builds then do not compete with ongoing data loads. This matters because index creation on a big table is single-threaded and can take hours.</p>
+<h3 id="privileges-a-restore-actually-needs">Privileges a restore actually needs<a class="headerlink" href="#privileges-a-restore-actually-needs" title="Permanent link">&para;</a></h3>
+<p>The plain <code>staging_db_user</code> grants are not sufficient. Three things commonly fail:</p>
+<ol>
+<li>
+<p><strong><code>DEFINER</code> clauses.</strong> <code>mysqldump</code>/<code>mydumper</code> write <code>DEFINER=`root`@`localhost`</code> into views, triggers, routines and events. Restoring as another user raises <code>ERROR 1227 ... you need (at least one of) the SUPER or SET_USER_ID privilege(s)</code>. Either grant <code>SET_USER_ID</code>, or strip them:</p>
+<div class="highlight"><pre><span></span><code>sed<span class="w"> </span>-E<span class="w"> </span><span class="s1">&#39;s/DEFINER=`[^`]+`@`[^`]+`//g&#39;</span><span class="w"> </span>dump.sql<span class="w"> </span>&gt;<span class="w"> </span>dump_nodef.sql
+</code></pre></div>
+</li>
+<li>
+<p><strong>GTID statements.</strong> After import, myloader executes <code>SET GLOBAL gtid_purged</code> with the value from the metadata file — that needs <code>SYSTEM_VARIABLES_ADMIN</code>. Avoid with <code>--source-data=0</code> (used here) or <code>mysqldump --set-gtid-purged=OFF</code>.</p>
+</li>
+<li>
+<p><strong><code>CREATE DATABASE</code> / <code>USE</code> targeting a different schema name.</strong> Check first:</p>
+<div class="highlight"><pre><span></span><code>grep<span class="w"> </span>-nE<span class="w"> </span><span class="s1">&#39;^(CREATE DATABASE|USE )&#39;</span><span class="w"> </span>dump.sql<span class="w"> </span><span class="p">|</span><span class="w"> </span>head
+</code></pre></div>
+</li>
+</ol>
+<p>The two dynamic privileges a restore genuinely needs are <code>SET_USER_ID</code> and <code>SYSTEM_VARIABLES_ADMIN</code>, which is why <code>btadmin</code> with <code>ALL PRIVILEGES</code> was used rather than the application account.</p>
+<h3 id="target-side-settings-for-the-load-window">Target-side settings for the load window<a class="headerlink" href="#target-side-settings-for-the-load-window" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">SET</span><span class="w"> </span><span class="k">GLOBAL</span><span class="w"> </span><span class="n">innodb_flush_log_at_trx_commit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="k">SET</span><span class="w"> </span><span class="k">GLOBAL</span><span class="w"> </span><span class="n">sync_binlog</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">SET</span><span class="w"> </span><span class="k">GLOBAL</span><span class="w"> </span><span class="n">innodb_buffer_pool_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4294967296</span><span class="p">;</span>
+</code></pre></div>
+<p>Revert the first two afterwards — they trade durability for speed and are only acceptable during a load you can repeat. <code>--disable-redo-log</code> (MySQL 8.0.21+) is a further speedup but needs <code>INNODB_REDO_LOG_ENABLE</code>.</p>
+<h3 id="reading-the-log">Reading the log<a class="headerlink" href="#reading-the-log" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>tail<span class="w"> </span>-f<span class="w"> </span>/u01/backup/restore_VAPT.log
+grep<span class="w"> </span><span class="s1">&#39;Progress&#39;</span><span class="w"> </span>/u01/backup/restore_VAPT.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-1
+grep<span class="w"> </span>-iE<span class="w"> </span><span class="s1">&#39;\[ERROR\]|failed&#39;</span><span class="w"> </span>/u01/backup/restore_VAPT.log
+</code></pre></div>
+<p>"Progress N of 306 / Tables N of 244" is the accurate measure. The table count lags the file count because a table is not complete until its indexes are built.</p>
+<p>A warning of the form <code>Warnings found during INSERT between lines: X and Y: (null)</code> means MySQL raised warnings that myloader could not retrieve the text for. With <code>sql_mode</code> including <code>STRICT_TRANS_TABLES</code> (the 8.4 default on this host), truncation and out-of-range values would <strong>error</strong>, not warn — so these are almost certainly deprecation warnings from restoring a 5.7/8.0-era dump into 8.4:</p>
+<ul>
+<li>
+<p><code>3719</code> — <code>'utf8'</code> is a deprecated alias for <code>utf8mb3</code></p>
+</li>
+<li>
+<p><code>1681</code> — integer display width deprecated (<code>int(11)</code>)</p>
+</li>
+<li>
+<p><code>1287</code> — deprecated syntax</p>
+</li>
+</ul>
+<p>Note myloader sets session <code>sql_mode</code> from the dump's metadata, so the global value is not necessarily what was active during the load.</p>
+<h3 id="do-not-run-row-counts-while-the-restore-is-in-flight">Do not run row counts while the restore is in flight<a class="headerlink" href="#do-not-run-row-counts-while-the-restore-is-in-flight" title="Permanent link">&para;</a></h3>
+<p><code>COUNT(*)</code> across 244 tables competes for IO and buffer pool with the load, returns meaningless partial numbers, and its shared metadata locks can stall the <code>ALTER TABLE ... ADD INDEX</code> statements that <code>--optimize-keys</code> issues. With <code>--purge-mode DROP</code>, a table named in a generated <code>UNION ALL</code> can also be dropped mid-statement, raising <code>ERROR 1146</code>.</p>
+<p>Safe progress checks instead:</p>
+<div class="highlight"><pre><span></span><code>tail<span class="w"> </span>-f<span class="w"> </span>/u01/backup/restore_VAPT.log
+du<span class="w"> </span>-sh<span class="w"> </span>/u01/mysql/data/staging_db
+df<span class="w"> </span>-h<span class="w"> </span>/u01
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">PROCESSLIST</span><span class="p">;</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">schema_table_lock_waits</span><span class="p">;</span>
+</code></pre></div>
+<h2 id="14-keeping-long-jobs-alive">14. Keeping long jobs alive<a class="headerlink" href="#14-keeping-long-jobs-alive" title="Permanent link">&para;</a></h2>
+<p>A job started in the foreground of an SSH session receives <code>SIGHUP</code> and dies when the session ends — laptop sleeping, lid closing, network dropping or VPN reconnecting.</p>
+<h3 id="the-right-way-start-detached">The right way — start detached<a class="headerlink" href="#the-right-way-start-detached" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>tmux
+tmux<span class="w"> </span>new<span class="w"> </span>-s<span class="w"> </span>restore
+./rst_VAPT.sh
+<span class="c1"># detach: Ctrl+B then D</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>tmux<span class="w"> </span>attach<span class="w"> </span>-t<span class="w"> </span>restore
+tmux<span class="w"> </span>ls
+</code></pre></div>
+<p>Or, if you do not need to watch it:</p>
+<div class="highlight"><pre><span></span><code>nohup<span class="w"> </span>./rst_VAPT.sh<span class="w"> </span>&gt;<span class="w"> </span>/u01/backup/rst_VAPT.out<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">&amp;</span>
+</code></pre></div>
+<h3 id="rescue-a-job-already-running-in-the-foreground">Rescue — a job already running in the foreground<a class="headerlink" href="#rescue-a-job-already-running-in-the-foreground" title="Permanent link">&para;</a></h3>
+<p>In the window where the script is running:</p>
+<div class="highlight"><pre><span></span><code>Ctrl+Z<span class="w">          </span><span class="c1"># SIGTSTP: script and child freeze in place</span>
+<span class="nb">bg</span><span class="w">              </span><span class="c1"># SIGCONT: resume in background</span>
+<span class="nb">disown</span><span class="w"> </span>-h<span class="w"> </span>%1<span class="w">    </span><span class="c1"># shell will not send SIGHUP on exit</span>
+<span class="nb">jobs</span>
+</code></pre></div>
+<p>The pause is well under a second. MySQL connections stay open — <code>wait_timeout</code> defaults to 28800 seconds — and no transaction rolls back.</p>
+<p>Verify from another session:</p>
+<div class="highlight"><pre><span></span><code>ps<span class="w"> </span>-o<span class="w"> </span>pid,stat,etime,cmd<span class="w"> </span>-p<span class="w"> </span>&lt;PID&gt;
+</code></pre></div>
+<p><code>STAT</code> of <code>S</code> or <code>R</code> means running; <code>Sl</code> means sleeping and multi-threaded, which is normal. <code>T</code> means stopped — resume with <code>kill -CONT &lt;PID&gt;</code>.</p>
+<h3 id="diagnosing-which-window-holds-the-job">Diagnosing which window holds the job<a class="headerlink" href="#diagnosing-which-window-holds-the-job" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>pgrep<span class="w"> </span>-af<span class="w"> </span>myloader
+ls<span class="w"> </span>-l<span class="w"> </span>/proc/&lt;PID&gt;/fd/1<span class="w"> </span>/proc/&lt;PID&gt;/fd/2
+tty
+<span class="nb">jobs</span>
+who
+</code></pre></div>
+<p>If <code>Ctrl+Z</code> does nothing, the job is already in the background — there is no foreground job to suspend, so run <code>disown -h %1</code> directly.</p>
+<p>If <code>fd/1</code> points at a file, only <code>SIGHUP</code> is a risk. If it points at <code>/dev/pts/N</code>, the process can also take <code>EIO</code> when that pty is destroyed. On this host <code>--logfile</code> was set but the fds still pointed at <code>/dev/pts/1</code>; in practice stdout stays quiet when <code>--logfile</code> is in use, so <code>disown</code> was sufficient.</p>
+<h3 id="moving-a-running-job-into-tmux">Moving a running job into tmux<a class="headerlink" href="#moving-a-running-job-into-tmux" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>reptyr<span class="w"> </span>tmux
+tmux<span class="w"> </span>new<span class="w"> </span>-s<span class="w"> </span>restore
+sudo<span class="w"> </span>sysctl<span class="w"> </span>-w<span class="w"> </span>kernel.yama.ptrace_scope<span class="o">=</span><span class="m">0</span>
+reptyr<span class="w"> </span>&lt;PID&gt;
+</code></pre></div>
+<p>This reassigns the fds to a new pty and solves both problems. <code>reptyr</code> is unreliable against heavily multi-threaded processes and a failed attach can leave the process stopped — always check <code>STAT</code> immediately afterwards.</p>
+<h3 id="client-side-settings">Client-side settings<a class="headerlink" href="#client-side-settings" title="Permanent link">&para;</a></h3>
+<p>Windows, from an elevated prompt:</p>
+<div class="highlight"><pre><span></span><code>powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 0
+powercfg /setdcvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 0
+powercfg /change standby-timeout-ac 0
+powercfg /change standby-timeout-dc 0
+powercfg /setactive SCHEME_CURRENT
+</code></pre></div>
+<p><code>LIDACTION 0</code> = do nothing on lid close (1 = sleep, 2 = hibernate, 3 = shut down); <code>ac</code> = plugged in, <code>dc</code> = battery.</p>
+<p>SSH keepalives in <code>%USERPROFILE%\.ssh\config</code>:</p>
+<div class="highlight"><pre><span></span><code>Host *
+    ServerAliveInterval 60
+    ServerAliveCountMax 10
+    TCPKeepAlive yes
+</code></pre></div>
+<p>Even with these, Modern Standby (S0ix) can drop the network. <code>tmux</code> on the server makes all of it irrelevant.</p>
+<h2 id="15-verification-queries">15. Verification queries<a class="headerlink" href="#15-verification-queries" title="Permanent link">&para;</a></h2>
+<h3 id="schema-sizes">Schema sizes<a class="headerlink" href="#schema-sizes" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">SET</span><span class="w"> </span><span class="k">SESSION</span><span class="w"> </span><span class="n">information_schema_stats_expiry</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="k">SELECT</span>
+<span class="w">    </span><span class="n">table_schema</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s1">&#39;Database&#39;</span><span class="p">,</span>
+<span class="w">    </span><span class="n">ROUND</span><span class="p">(</span><span class="k">SUM</span><span class="p">(</span><span class="n">data_length</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">index_length</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1024</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1024</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s1">&#39;Size (MB)&#39;</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">tables</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">table_schema</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+</code></pre></div>
+<p>Two things that bite here:</p>
+<ul>
+<li>
+<p><code>information_schema_stats_expiry</code> defaults to <strong>86400</strong> seconds, so sizes are a day-old cached snapshot and appear frozen during a restore. Setting it to <code>0</code> reads live values.</p>
+</li>
+<li>
+<p><code>ORDER BY 'Size (MB)'</code> sorts by a <strong>string literal</strong> and does nothing. Use the ordinal, <code>ORDER BY 2 DESC</code>.</p>
+</li>
+</ul>
+<p>For live monitoring during a load, the filesystem cannot be stale:</p>
+<div class="highlight"><pre><span></span><code>watch<span class="w"> </span>-n<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="s1">&#39;du -sh /u01/mysql/data/staging_db; df -h /u01 | tail -1&#39;</span>
+</code></pre></div>
+<h3 id="per-table-sizes">Per-table sizes<a class="headerlink" href="#per-table-sizes" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">SET</span><span class="w"> </span><span class="k">SESSION</span><span class="w"> </span><span class="n">information_schema_stats_expiry</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="k">SELECT</span>
+<span class="w">    </span><span class="k">table_name</span><span class="p">,</span>
+<span class="w">    </span><span class="n">table_rows</span><span class="p">,</span>
+<span class="w">    </span><span class="n">ROUND</span><span class="p">(</span><span class="n">data_length</span><span class="w">  </span><span class="o">/</span><span class="w"> </span><span class="mi">1024</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1024</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">data_mb</span><span class="p">,</span>
+<span class="w">    </span><span class="n">ROUND</span><span class="p">(</span><span class="n">index_length</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1024</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1024</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">index_mb</span><span class="p">,</span>
+<span class="w">    </span><span class="n">ROUND</span><span class="p">(</span><span class="n">data_free</span><span class="w">    </span><span class="o">/</span><span class="w"> </span><span class="mi">1024</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1024</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">free_mb</span><span class="p">,</span>
+<span class="w">    </span><span class="n">ROUND</span><span class="p">((</span><span class="n">data_length</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">index_length</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1024</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1024</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">total_mb</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">tables</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">table_schema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;staging_db&#39;</span>
+<span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">table_type</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;BASE TABLE&#39;</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="p">(</span><span class="n">data_length</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">index_length</span><span class="p">)</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+</code></pre></div>
+<p>The per-table sum matches the schema-level figure exactly, but <strong>not</strong> the on-disk directory size. The gap comes from <code>data_free</code> (free pages inside each <code>.ibd</code>), FULLTEXT auxiliary tables, undo tablespaces, redo log, <code>ibdata1</code> and binary logs — and because these are sampled InnoDB estimates, not exact byte counts. Refresh with <code>ANALYZE TABLE</code>. For capacity planning use <code>du</code>.</p>
+<h3 id="table-index-and-object-counts">Table, index and object counts<a class="headerlink" href="#table-index-and-object-counts" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">SET</span><span class="w"> </span><span class="k">SESSION</span><span class="w"> </span><span class="n">information_schema_stats_expiry</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="k">SELECT</span>
+<span class="w">    </span><span class="p">(</span><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">tables</span>
+<span class="w">      </span><span class="k">WHERE</span><span class="w"> </span><span class="n">table_schema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;staging_db&#39;</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">table_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;BASE TABLE&#39;</span><span class="p">)</span><span class="w">        </span><span class="k">AS</span><span class="w"> </span><span class="n">tables</span><span class="p">,</span>
+<span class="w">    </span><span class="p">(</span><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">views</span>
+<span class="w">      </span><span class="k">WHERE</span><span class="w"> </span><span class="n">table_schema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;staging_db&#39;</span><span class="p">)</span><span class="w">                                      </span><span class="k">AS</span><span class="w"> </span><span class="n">views</span><span class="p">,</span>
+<span class="w">    </span><span class="p">(</span><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="k">DISTINCT</span><span class="w"> </span><span class="k">table_name</span><span class="p">,</span><span class="w"> </span><span class="n">index_name</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="k">statistics</span>
+<span class="w">      </span><span class="k">WHERE</span><span class="w"> </span><span class="n">table_schema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;staging_db&#39;</span><span class="p">)</span><span class="w">                                      </span><span class="k">AS</span><span class="w"> </span><span class="n">indexes_all</span><span class="p">,</span>
+<span class="w">    </span><span class="p">(</span><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="k">DISTINCT</span><span class="w"> </span><span class="k">table_name</span><span class="p">,</span><span class="w"> </span><span class="n">index_name</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="k">statistics</span>
+<span class="w">      </span><span class="k">WHERE</span><span class="w"> </span><span class="n">table_schema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;staging_db&#39;</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">index_name</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="s1">&#39;PRIMARY&#39;</span><span class="p">)</span><span class="w">          </span><span class="k">AS</span><span class="w"> </span><span class="n">secondary_indexes</span><span class="p">,</span>
+<span class="w">    </span><span class="p">(</span><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">routines</span>
+<span class="w">      </span><span class="k">WHERE</span><span class="w"> </span><span class="k">routine_schema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;staging_db&#39;</span><span class="p">)</span><span class="w">                                    </span><span class="k">AS</span><span class="w"> </span><span class="n">routines</span><span class="p">,</span>
+<span class="w">    </span><span class="p">(</span><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">triggers</span>
+<span class="w">      </span><span class="k">WHERE</span><span class="w"> </span><span class="k">trigger_schema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;staging_db&#39;</span><span class="p">)</span><span class="w">                                    </span><span class="k">AS</span><span class="w"> </span><span class="n">triggers</span><span class="p">;</span>
+</code></pre></div>
+<p><code>COUNT(DISTINCT table_name, index_name)</code> is essential — <code>information_schema.statistics</code> holds one row per <em>column</em> per index, so a plain <code>COUNT(*)</code> over-reports composite indexes.</p>
+<h3 id="exact-row-counts-for-every-table">Exact row counts for every table<a class="headerlink" href="#exact-row-counts-for-every-table" title="Permanent link">&para;</a></h3>
+<p><code>information_schema.tables.table_rows</code> is an InnoDB estimate and can be off by ±50%. For exact counts, generate a <code>UNION ALL</code> dynamically:</p>
+<div class="highlight"><pre><span></span><code><span class="k">SET</span><span class="w"> </span><span class="k">SESSION</span><span class="w"> </span><span class="n">group_concat_max_len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1024</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1024</span><span class="p">;</span>
+
+<span class="k">SELECT</span><span class="w"> </span><span class="n">GROUP_CONCAT</span><span class="p">(</span>
+<span class="w">         </span><span class="n">CONCAT</span><span class="p">(</span><span class="ss">&quot;SELECT &#39;&quot;</span><span class="p">,</span><span class="w"> </span><span class="k">table_name</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;&#39; AS tbl, COUNT(*) AS rows_exact FROM `&quot;</span><span class="p">,</span>
+<span class="w">                </span><span class="n">table_schema</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;`.`&quot;</span><span class="p">,</span><span class="w"> </span><span class="k">table_name</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;`&quot;</span><span class="p">)</span>
+<span class="w">         </span><span class="n">SEPARATOR</span><span class="w"> </span><span class="s1">&#39; UNION ALL &#39;</span>
+<span class="w">       </span><span class="p">)</span>
+<span class="w">  </span><span class="k">INTO</span><span class="w"> </span><span class="o">@</span><span class="k">sql</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">tables</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">table_schema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;staging_db&#39;</span>
+<span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">table_type</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;BASE TABLE&#39;</span><span class="p">;</span>
+
+<span class="k">SET</span><span class="w"> </span><span class="o">@</span><span class="k">sql</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CONCAT</span><span class="p">(</span><span class="o">@</span><span class="k">sql</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39; ORDER BY rows_exact DESC&#39;</span><span class="p">);</span>
+
+<span class="k">PREPARE</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="o">@</span><span class="k">sql</span><span class="p">;</span>
+<span class="k">EXECUTE</span><span class="w"> </span><span class="n">s</span><span class="p">;</span>
+<span class="k">DEALLOCATE</span><span class="w"> </span><span class="k">PREPARE</span><span class="w"> </span><span class="n">s</span><span class="p">;</span>
+</code></pre></div>
+<p><code>group_concat_max_len</code> defaults to <strong>1024 bytes</strong>. With 244 tables the generated SQL is far longer and would be silently truncated into invalid SQL — raising it first is the step people miss. <code>SELECT @sql;</code> shows the generated statement; <code>EXECUTE s;</code> produces the result set.</p>
+<h3 id="source-vs-target-comparison">Source vs target comparison<a class="headerlink" href="#source-vs-target-comparison" title="Permanent link">&para;</a></h3>
+<p>The strongest verification of a migration — stronger than comparing sizes, which legitimately differ after a reload:</p>
+<div class="highlight"><pre><span></span><code>mysql<span class="w"> </span>--login-path<span class="o">=</span>staging<span class="w"> </span>-N<span class="w"> </span>-B<span class="w"> </span>-e<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">&quot;SELECT table_name FROM information_schema.tables</span>
+<span class="s2">    WHERE table_schema=&#39;staging_db&#39; AND table_type=&#39;BASE TABLE&#39; ORDER BY table_name&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="p">|</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>-r<span class="w"> </span>t<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span><span class="nv">c</span><span class="o">=</span><span class="k">$(</span>mysql<span class="w"> </span>--login-path<span class="o">=</span>staging<span class="w"> </span>-N<span class="w"> </span>-B<span class="w"> </span>-e<span class="w"> </span><span class="s2">&quot;SELECT COUNT(*) FROM \`staging_db\`.\`</span><span class="nv">$t</span><span class="s2">\`&quot;</span><span class="k">)</span>
+<span class="w">    </span><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;%s\t%s\n&#39;</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$t</span><span class="s2">&quot;</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$c</span><span class="s2">&quot;</span>
+<span class="w">  </span><span class="k">done</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>/u01/backup/counts_target.txt
+
+diff<span class="w"> </span>&lt;<span class="o">(</span>sort<span class="w"> </span>/u01/backup/counts_source.txt<span class="o">)</span><span class="w"> </span>&lt;<span class="o">(</span>sort<span class="w"> </span>/u01/backup/counts_target.txt<span class="o">)</span>
+</code></pre></div>
+<p>Empty <code>diff</code> output means the restore is complete and exact.</p>
+<h2 id="16-gotchas">16. Gotchas<a class="headerlink" href="#16-gotchas" title="Permanent link">&para;</a></h2>
+<h3 id="mysql-workbench-does-not-work-with-84">MySQL Workbench does not work with 8.4<a class="headerlink" href="#mysql-workbench-does-not-work-with-84" title="Permanent link">&para;</a></h3>
+<p>Workbench crashes when connecting to an 8.4 server. This is a known, open defect, not a local misconfiguration — Oracle's manual states Workbench may connect to 8.4 and higher but some features may not function, and Workbench itself reports "Incompatible/non-standard server version or connection protocol detected", since it is developed and tested for 5.6, 5.7 and 8.0 only. No 8.4 release of Workbench exists, so upgrading does not help.</p>
+<p>The mechanism: Workbench runs a fixed set of metadata queries on connect. MySQL 8.4 removed or renamed system variables, replication syntax and the <code>mysql_native_password</code> plugin, so columns Workbench expects are absent, and it reads them without checking — <code>MySQL_ResultSet::isNull: invalid value of 'columnLabel'</code> is an unhandled exception in the C++ layer, which kills the process. Which query kills it varies by what you clicked, which is why "Test Connection" can succeed and opening the connection still crashes.</p>
+<p>Use instead:</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MySQL Shell (<code>mysqlsh</code>)</td>
+<td>Oracle's supported 8.4 client; already in the repo (<code>sudo apt install -y mysql-shell</code>). Also provides <code>util.dumpSchemas()</code> / <code>util.loadDump()</code>.</td>
+</tr>
+<tr>
+<td>DBeaver</td>
+<td>Free, cross-platform; closest replacement for the Workbench workflow.</td>
+</tr>
+<tr>
+<td>HeidiSQL</td>
+<td>Lightweight Windows GUI.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="information_schema-statistics-are-cached"><code>information_schema</code> statistics are cached<a class="headerlink" href="#information_schema-statistics-are-cached" title="Permanent link">&para;</a></h3>
+<p>Sizes and row estimates come from a cache that expires after <code>information_schema_stats_expiry</code> seconds, default 86400. They will not move during a restore. <code>SET SESSION information_schema_stats_expiry = 0;</code> reads live values.</p>
+<h3 id="order-by-column-name-silently-does-nothing"><code>ORDER BY 'column name'</code> silently does nothing<a class="headerlink" href="#order-by-column-name-silently-does-nothing" title="Permanent link">&para;</a></h3>
+<p>Quoting a column alias in <code>ORDER BY</code> sorts by a string literal. Use the ordinal position.</p>
+<h3 id="the-mysql-system-account">The <code>mysql</code> system account<a class="headerlink" href="#the-mysql-system-account" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>getent<span class="w"> </span>passwd<span class="w"> </span>mysql
+<span class="c1"># mysql:x:110:114:MySQL Server,,,:/var/lib/mysql:/bin/false</span>
+</code></pre></div>
+<p>Field 7 is <code>/bin/false</code>, so <code>su - mysql</code> exits immediately and returns to the root prompt no matter what. Do <strong>not</strong> give it a password or a login shell — a service account with either is a standard audit finding. Use <code>sudo -u mysql &lt;command&gt;</code> instead, which bypasses the login shell entirely:</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>-u<span class="w"> </span>mysql<span class="w"> </span>bash
+sudo<span class="w"> </span>-u<span class="w"> </span>mysql<span class="w"> </span>ls<span class="w"> </span>-la<span class="w"> </span>/u01/mysql/data
+sudo<span class="w"> </span>-u<span class="w"> </span>mysql<span class="w"> </span>mysqld<span class="w"> </span>--verbose<span class="w"> </span>--help<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">&#39;^datadir &#39;</span>
+</code></pre></div>
+<p>If a password was set by mistake, lock it again: <code>sudo passwd -l mysql</code> (prepends <code>!</code> to the hash so it can never match), then confirm with <code>sudo passwd -S mysql</code> showing <code>L</code>.</p>
+<p>The <code>su: warning: cannot change directory to /var/lib/mysql</code> message after the datadir move is cosmetic — the home-directory field in <code>/etc/passwd</code> still points at the old path. <code>mysqld</code> never uses it. Fix with <code>sudo usermod -d /u01/mysql/data mysql</code> if the warning is annoying; this only rewrites the field, it moves no files.</p>
+<h3 id="ownership-split">Ownership split<a class="headerlink" href="#ownership-split" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Owner</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/etc/mysql/**</code></td>
+<td><code>root:root</code></td>
+<td>Config; <code>mysqld</code> reads it before dropping privileges</td>
+</tr>
+<tr>
+<td><code>/u01/mysql/data</code></td>
+<td><code>mysql:mysql</code>, <code>750</code></td>
+<td>Datadir; written as the <code>mysql</code> user</td>
+</tr>
+<tr>
+<td><code>/var/run/mysqld/</code></td>
+<td><code>mysql:mysql</code></td>
+<td>Socket and pid</td>
+</tr>
+</tbody>
+</table>
+<h3 id="mysql_secure_installation-is-largely-redundant-on-84"><code>mysql_secure_installation</code> is largely redundant on 8.4<a class="headerlink" href="#mysql_secure_installation-is-largely-redundant-on-84" title="Permanent link">&para;</a></h3>
+<p>A fresh install from Oracle's packages creates no anonymous users, no <code>test</code> database, and <code>root</code> only as <code>root@localhost</code>. The one thing the script still adds is the password-validation component. Verify directly instead:</p>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="k">user</span><span class="p">,</span><span class="w"> </span><span class="k">host</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">mysql</span><span class="p">.</span><span class="k">user</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="k">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="p">;</span>
+<span class="k">SHOW</span><span class="w"> </span><span class="n">DATABASES</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">&#39;test&#39;</span><span class="p">;</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">mysql</span><span class="p">.</span><span class="n">component</span><span class="p">;</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="n">INSTALL</span><span class="w"> </span><span class="n">COMPONENT</span><span class="w"> </span><span class="s1">&#39;file://component_validate_password&#39;</span><span class="p">;</span>
+<span class="k">SHOW</span><span class="w"> </span><span class="n">VARIABLES</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">&#39;validate_password%&#39;</span><span class="p">;</span>
+</code></pre></div>
+<h2 id="17-outstanding-items">17. Outstanding items<a class="headerlink" href="#17-outstanding-items" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Tuning.</strong> The instance still runs on compiled defaults, which will distort anything benchmarked against this box. On 8 GB RAM:</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="na">innodb_buffer_pool_size</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="s">4G</span><span class="w">        </span><span class="c1"># currently 128M</span>
+<span class="na">innodb_redo_log_capacity</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s">1G</span><span class="w">        </span><span class="c1"># currently 100M</span>
+<span class="na">binlog_expire_logs_seconds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">604800</span><span class="w">    </span><span class="c1"># currently 30 days, on a 63 GB volume</span>
+<span class="na">max_connections</span><span class="w">            </span><span class="o">=</span><span class="w"> </span><span class="s">300</span><span class="w">       </span><span class="c1"># currently 151</span>
+<span class="na">innodb_flush_method</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s">O_DIRECT</span>
+</code></pre></div>
+<p>The 128M buffer pool is the one not to leave sitting. Match these to whatever Browntape production runs, so stage does not diverge and plan comparisons stay meaningful.</p>
+<ul class="task-list">
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Confirm binlog placement.</strong> Binary logs currently live inside <code>/u01/mysql/data</code> alongside the data. Fine for stage; production usually separates them for both IO and recovery reasons.</p>
+</li>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Disable <code>mysqlx</code></strong> if nothing uses the X protocol — <code>mysqlx = 0</code> in <code>mysqld.cnf</code> closes port 33060, one less listener on a box reachable from <code>'%'</code>.</p>
+</li>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Scope the NSG.</strong> Accounts are created with host <code>'%'</code>, so the NSG is the sole network control in front of port 3306. Confirm its source range is the app subnet and not <code>Internet</code>, especially while the instance answers on a public IP.</p>
+</li>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Rotate credentials.</strong> The <code>btadmin</code> and <code>staging_db_user</code> passwords used during this build passed through a chat transcript. Rotate before this host is treated as anything but scratch:</p>
+</li>
+</ul>
+<div class="highlight"><pre><span></span><code>openssl<span class="w"> </span>rand<span class="w"> </span>-base64<span class="w"> </span><span class="m">24</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="k">ALTER</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">&#39;btadmin&#39;</span><span class="o">@</span><span class="s1">&#39;%&#39;</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="s1">&#39;&lt;new&gt;&#39;</span><span class="p">;</span>
+</code></pre></div>
+<p>Or drop <code>btadmin</code> entirely if it was only needed for this restore.</p>
+<ul class="task-list">
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Run the source vs target row-count diff</strong> (section 15) now the restore has finished.</p>
+</li>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Capture this as a template or role.</strong> Four files plus the storage steps constitute the whole baseline: <code>/etc/mysql/mysql.conf.d/mysqld.cnf</code>, <code>/etc/apparmor.d/tunables/alias</code>, <code>/etc/logrotate.d/mysql</code>, and the <code>/u01</code> fstab entry. Worth building into a template VM like the PostgreSQL 17 one, or an Ansible role, rather than retyping on the next node.</p>
+</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>
