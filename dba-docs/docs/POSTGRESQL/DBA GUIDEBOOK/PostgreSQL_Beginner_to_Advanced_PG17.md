@@ -342,7 +342,7 @@ Typical errors from the course demos: `duplicate key value violates unique const
 | String | concat, initcap, lower, upper, substring, trim, ltrim, rtrim, format, chr, length |
 | Date and time | now(), current_date, current_timestamp, age(ts), date_trunc, extract, transaction_timestamp() |
 | Math | +, -, \*, /, %, abs, ceil, floor, mod, round, power |
-| Comparison | =, \<\> (or !=), \<, \>, \<=, \>=, BETWEEN, IN, LIKE, ILIKE, IS NULL |
+| Comparison | =, &lt;\> (or !=), &lt;, \>, &lt;=, \>=, BETWEEN, IN, LIKE, ILIKE, IS NULL |
 
 ```sql
 SELECT now() + interval '1 hour', now() - interval '2 hours 30 minutes', now()::timestamp;
@@ -2136,7 +2136,7 @@ To log slow plans automatically, load `auto_explain` with `auto_explain.log_min_
 
 | Type | Use for |
 |----|----|
-| B-tree (default) | =, \<, \>, BETWEEN, ORDER BY, LIKE 'abc%' |
+| B-tree (default) | =, &lt;, \>, BETWEEN, ORDER BY, LIKE 'abc%' |
 | Hash | Equality only |
 | GIN | jsonb, arrays, full-text search, pg_trgm for LIKE '%abc%' |
 | GiST / SP-GiST | Geometry, ranges, nearest-neighbour |
@@ -2459,7 +2459,7 @@ ALTER TABLE pgbench_accounts SET (parallel_workers = 8);   -- per-table override
 SHOW max_worker_processes;  SHOW max_parallel_workers;      -- the pools workers come from
 ```
 
-If the pools are exhausted, a query runs with fewer workers than planned (`Workers Launched` \< `Workers Planned`). Higher values favour response time of single big queries; lower values favour total throughput. Standbys need max_worker_processes ≥ the primary's.
+If the pools are exhausted, a query runs with fewer workers than planned (`Workers Launched` &lt; `Workers Planned`). Higher values favour response time of single big queries; lower values favour total throughput. Standbys need max_worker_processes ≥ the primary's.
 
 ### How a statement is processed
 
